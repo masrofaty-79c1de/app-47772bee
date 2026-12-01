@@ -4,15 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1f6f5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مصاريفي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>مصاريفي</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f1ea;color:#222;padding:14px;max-width:520px;margin-inline:auto}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f1ea;color:#222;padding:14px 14px 84px;max-width:560px;margin-inline:auto}
 h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:17px;margin:0 0 8px}
 .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
 .total{background:#1f6f5c;color:#fff;text-align:center}
-.total .n{font-size:34px;font-weight:700;direction:ltr}
+.total .n{font-size:32px;font-weight:700;direction:ltr}
 .total .s{opacity:.85;font-size:14px}
+.grid3{display:flex;gap:8px}
+.grid3 .g{flex:1;background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 3px #0002}
+.grid3 .g .v{font-size:18px;font-weight:700;direction:ltr}
+.grid3 .g .k{font-size:12px;color:#777}
 label{display:block;font-size:14px;margin:8px 0 4px}
 input,select{width:100%;padding:12px;font-size:17px;border:1px solid #ccc;border-radius:10px;background:#fff;font-family:inherit}
 button{font-family:inherit;font-size:17px;border:0;border-radius:10px;padding:12px;width:100%;margin-top:12px;background:#1f6f5c;color:#fff}
@@ -22,16 +34,13 @@ button.sec{background:#e8e3d6;color:#222;margin-top:8px}
 .amt{font-weight:700;direction:ltr;white-space:nowrap}
 .meta{font-size:12px;color:#777}
 .del{width:auto;margin:0;padding:6px 10px;background:#f3d9d6;color:#a33;font-size:14px}
+.mini{width:auto;margin:4px 0 0;padding:8px 12px;font-size:14px}
 .mrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .mrow button{width:auto;margin:0;padding:8px 14px}
 .mrow select{flex:1}
-.cat{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
-#msg,#wmsg{font-size:13px;color:#a33;min-height:16px}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{margin:0;flex:1;background:#e8e3d6;color:#222}
-.tabs button.on{background:#1f6f5c;color:#fff}
+.msg{font-size:13px;color:#a33;min-height:16px}
 .seg{display:flex;gap:8px;margin-top:8px}
-.seg button{margin:0;flex:1;background:#e8e3d6;color:#222;font-size:15px;padding:10px}
+.seg button{margin:0;flex:1;background:#e8e3d6;color:#222;font-size:14px;padding:10px}
 .seg button.on{background:#1f6f5c;color:#fff}
 .kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:15px}
 .kv:last-child{border:0}
@@ -39,15 +48,29 @@ button.sec{background:#e8e3d6;color:#222;margin-top:8px}
 .kv.big{font-size:17px}
 .kv.big .amt{color:#1f6f5c}
 .hint{font-size:13px;color:#777;margin-top:6px}
+.bar{height:10px;background:#eee;border-radius:6px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;background:#1f6f5c;border-radius:6px}
+.bar.warn>i{background:#d98a17}
+.bar.over>i{background:#c0392b}
+.crow{margin-bottom:10px}
+.crow .top{display:flex;justify-content:space-between;font-size:14px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:8px;background:#eee;color:#555}
+.badge.fix{background:#dbe7f5;color:#245}
+.badge.var{background:#efe6d4;color:#654}
+.warnbox{border-radius:10px;padding:10px;font-size:14px;margin-bottom:8px}
+.warnbox.red{background:#fbe4e1;color:#8f2d22}
+.warnbox.orange{background:#fdf0d8;color:#8a5a10}
+.warnbox.green{background:#e0f0e8;color:#1f6f5c}
+nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #ddd;display:flex;z-index:9}
+nav button{flex:1;margin:0;border-radius:0;background:#fff;color:#555;font-size:12px;padding:8px 2px 10px}
+nav button .i{display:block;font-size:19px;margin-bottom:2px}
+nav button.on{color:#1f6f5c;font-weight:700}
+nav button.on .i{transform:scale(1.1)}
+@media(min-width:561px){nav{max-width:560px;margin-inline:auto;right:0;left:0}}
 </style>
 </head>
 <body>
 <h1>مصاريفي</h1>
-
-<div class="tabs">
-  <button type="button" id="tabexp" class="on">المصاريف</button>
-  <button type="button" id="tabwork">شغلي ومرتبي</button>
-</div>
 
 <div class="card">
   <div class="mrow">
@@ -57,38 +80,71 @@ button.sec{background:#e8e3d6;color:#222;margin-top:8px}
   </div>
 </div>
 
-<div id="pgexp">
+<!-- ======= HOME ======= -->
+<div id="pghome">
+  <div class="card total">
+    <div class="s">الباقي ليك الشهر ده</div>
+    <div class="n" id="hleft">0</div>
+    <div class="s" id="hleftsub"></div>
+  </div>
+  <div class="grid3">
+    <div class="g"><div class="v" id="hnet">0</div><div class="k">صافي المرتب</div></div>
+    <div class="g"><div class="v" id="hexp">0</div><div class="k">المصروفات</div></div>
+    <div class="g"><div class="v" id="hobl">0</div><div class="k">أقساط وجمعيات الشهر</div></div>
+  </div>
+  <div style="height:12px"></div>
+  <div id="halerts"></div>
+  <div class="card" id="hchartcard" hidden>
+    <h2>المصروفات حسب النوع</h2>
+    <div id="hchart"></div>
+  </div>
+  <div class="card" id="hfvcard" hidden>
+    <h2>ثابت ومتغير</h2>
+    <div id="hfv"></div>
+  </div>
+  <div class="grid3" id="hsectwrap">
+    <div class="g"><div class="v" id="hfun">0</div><div class="k">ترفيه</div></div>
+    <div class="g"><div class="v" id="hsave">0</div><div class="k">ادخار</div></div>
+    <div class="g"><div class="v" id="hemerg">0</div><div class="k">طوارئ</div></div>
+  </div>
+  <div style="height:12px"></div>
+  <div class="card" id="hbudcard" hidden>
+    <h2>الميزانيات</h2>
+    <div id="hbud"></div>
+  </div>
+</div>
+
+<!-- ======= EXPENSES ======= -->
+<div id="pgexp" hidden>
 <div class="card total">
   <div class="s">إجمالي الشهر</div>
   <div class="n" id="total">0</div>
   <div class="s" id="count"></div>
 </div>
-
 <div class="card">
   <label for="amount">المبلغ</label>
   <input id="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
   <label for="cat">النوع</label>
-  <select id="cat">
-    <option>أكل</option><option>شرب</option><option>باقات</option><option>ترفيه</option>
-    <option>مواصلات</option><option>أقساط</option><option>جمعية</option><option>إيجار</option>
-    <option>ادخار</option><option>طوارئ</option><option>أخرى</option>
-  </select>
+  <select id="cat"></select>
+  <div class="seg" id="fixseg">
+    <button type="button" data-f="متغير" class="on">متغير (بيختلف)</button>
+    <button type="button" data-f="ثابت">ثابت (كل شهر)</button>
+  </div>
   <label for="date">التاريخ</label>
   <input id="date" type="date">
   <label for="note">ملاحظة</label>
   <input id="note" type="text" placeholder="اختياري">
-  <div id="msg"></div>
+  <div class="msg" id="msg"></div>
   <button type="button" id="add">حفظ المصروف</button>
 </div>
-
-<div class="card" id="bycat" hidden><b>حسب النوع</b><div id="catlist"></div></div>
-
-<div class="card"><b>مصروفات الشهر</b><div id="list"></div></div>
+<div class="card" id="bycat" hidden><h2>حسب النوع</h2><div id="catlist"></div></div>
+<div class="card"><h2>مصروفات الشهر</h2><div id="list"></div></div>
 </div>
 
+<!-- ======= WORK ======= -->
 <div id="pgwork" hidden>
 <div class="card">
-  <b>إعدادات المرتب</b>
+  <h2>إعدادات المرتب</h2>
   <label for="base">المرتب الأساسي</label>
   <input id="base" type="number" inputmode="decimal" min="0" step="any" placeholder="اكتب مرتبك الأساسي">
   <label for="ded">خصم ثابت (لو فيه)</label>
@@ -96,9 +152,8 @@ button.sec{background:#e8e3d6;color:#222;margin-top:8px}
   <button type="button" id="saveset">حفظ الإعدادات</button>
   <div class="hint">الأرقام دي بتتحفظ على موبايلك بس، وبتقدر تغيرها أي وقت.</div>
 </div>
-
 <div class="card">
-  <b>تسجيل يوم</b>
+  <h2>تسجيل يوم</h2>
   <label for="wdate">التاريخ</label>
   <input id="wdate" type="date">
   <div class="seg" id="wtypeseg">
@@ -111,39 +166,118 @@ button.sec{background:#e8e3d6;color:#222;margin-top:8px}
     <label for="hours">عدد الساعات</label>
     <input id="hours" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 6 أو 24">
   </div>
-  <div id="wmsg"></div>
+  <div class="msg" id="wmsg"></div>
   <button type="button" id="wadd">حفظ اليوم</button>
 </div>
-
-<div class="card" id="wsummary"><b>ملخص الشهر</b><div id="wsum"></div></div>
-
-<div class="card"><b>أيام الشهر</b><div id="wlist"></div></div>
+<div class="card" id="wsummary"><h2>ملخص الشهر</h2><div id="wsum"></div></div>
+<div class="card"><h2>أيام الشهر</h2><div id="wlist"></div></div>
 </div>
 
+<!-- ======= OBLIGATIONS ======= -->
+<div id="pgobl" hidden>
 <div class="card">
-  <b>نسخة احتياطية</b>
-  <div class="meta">بياناتك على موبايلك بس. لو هتمسح بيانات المتصفح، خد نسخة قبلها.</div>
+  <h2>إضافة التزام</h2>
+  <div class="seg" id="okindseg">
+    <button type="button" data-k="قسط" class="on">قسط</button>
+    <button type="button" data-k="جمعية">جمعية</button>
+    <button type="button" data-k="دين">دين</button>
+  </div>
+  <label for="oname">الاسم</label>
+  <input id="oname" type="text" placeholder="مثال: قسط الموبايل">
+  <div id="omonthly">
+    <label for="oamount">مبلغ القسط الشهري</label>
+    <input id="oamount" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+    <label for="ocount">عدد الأقساط الكلي</label>
+    <input id="ocount" type="number" inputmode="numeric" min="1" step="1" placeholder="0">
+    <label for="oday">يوم الاستحقاق في الشهر</label>
+    <input id="oday" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="مثال: 5">
+  </div>
+  <div id="odebt" style="display:none">
+    <label for="ototal">إجمالي الدين</label>
+    <input id="ototal" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+  </div>
+  <div class="msg" id="omsg"></div>
+  <button type="button" id="oadd">حفظ الالتزام</button>
+</div>
+<div class="card"><h2>التزاماتي</h2><div id="olist"></div></div>
+</div>
+
+<!-- ======= SETTINGS ======= -->
+<div id="pgset" hidden>
+<div class="card">
+  <h2>ميزانية كل نوع (اختياري)</h2>
+  <div class="hint">حط ميزانية شهرية لأي نوع والتطبيق هيحذرك لو قربت تعديها أو عديتها. سيبها فاضية لو مش عايز.</div>
+  <div id="budinputs"></div>
+  <button type="button" id="savebud">حفظ الميزانيات</button>
+</div>
+<div class="card">
+  <h2>نسخة احتياطية</h2>
+  <div class="meta">بياناتك كلها على موبايلك بس، مفيش حاجة بتتبعت لأي حد. لو هتمسح بيانات المتصفح أو هتغير الموبايل، خد نسخة الأول.</div>
   <button type="button" class="sec" id="exp">نسخ البيانات (نسخة احتياطية)</button>
   <button type="button" class="sec" id="imp">استرجاع من نسخة</button>
   <textarea id="box" style="display:none;width:100%;height:100px;margin-top:8px;direction:ltr"></textarea>
   <button type="button" id="doimp" style="display:none">استرجاع</button>
 </div>
+<div class="card">
+  <h2>تثبيت التطبيق</h2>
+  <div class="meta">من كروم على الموبايل: افتح قائمة النقط فوق واختار "إضافة إلى الشاشة الرئيسية". هيفتح زي أي تطبيق بأيقونة.</div>
+</div>
+</div>
+
+<nav>
+  <button type="button" data-p="pghome" class="on"><span class="i">🏠</span>الرئيسية</button>
+  <button type="button" data-p="pgexp"><span class="i">💸</span>مصاريف</button>
+  <button type="button" data-p="pgwork"><span class="i">🕒</span>شغلي</button>
+  <button type="button" data-p="pgobl"><span class="i">📅</span>التزامات</button>
+  <button type="button" data-p="pgset"><span class="i">⚙️</span>إعدادات</button>
+</nav>
 
 <script>
-var KEY="masrofaty_v1", WKEY="masrofaty_work_v1", SKEY="masrofaty_settings_v1";
-var data=[], work={}, set={};
+var KEY="masrofaty_v1", WKEY="masrofaty_work_v1", SKEY="masrofaty_settings_v1", OKEY="masrofaty_obl_v1";
+var CATS=["أكل","شرب","باقات","ترفيه","مواصلات","أقساط","جمعية","إيجار","ادخار","طوارئ","أخرى"];
+var data=[], work={}, set={budgets:{}}, obl=[];
 try{data=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){data=[]}
 try{work=JSON.parse(localStorage.getItem(WKEY)||"{}")}catch(e){work={}}
 try{set=JSON.parse(localStorage.getItem(SKEY)||"{}")}catch(e){set={}}
+if(!set.budgets)set.budgets={};
+try{obl=JSON.parse(localStorage.getItem(OKEY)||"[]")}catch(e){obl=[]}
 var $=function(i){return document.getElementById(i)};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){$("msg").textContent="مش قادر يحفظ على المتصفح ده";return false}}
 function wsave(){try{localStorage.setItem(WKEY,JSON.stringify(work));return true}catch(e){$("wmsg").textContent="مش قادر يحفظ على المتصفح ده";return false}}
 function ssave(){try{localStorage.setItem(SKEY,JSON.stringify(set));return true}catch(e){return false}}
+function osave(){try{localStorage.setItem(OKEY,JSON.stringify(obl));return true}catch(e){$("omsg").textContent="مش قادر يحفظ على المتصفح ده";return false}}
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 var names=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var today=new Date();
 var cur=today.getFullYear()*12+today.getMonth();
 function mk(d){var p=d.split("-");return (+p[0])*12+(+p[1]-1)}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString("en-US")}
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function delbtn(fn){var d=el("button","del","مسح");d.type="button";
+  d.onclick=function(){if(d.dataset.s){fn()}else{d.dataset.s=1;d.textContent="متأكد؟"}};return d}
+function kvv(k,v,big){var r=el("div","kv"+(big?" big":""));r.appendChild(el("span",null,k));r.appendChild(el("span","amt",v));return r}
+function monthItems(){return data.filter(function(x){return mk(x.d)===cur})}
+function monthExpTotal(){var t=0;monthItems().forEach(function(x){t+=x.a});return t}
+function monthByCat(){var bc={};monthItems().forEach(function(x){bc[x.c]=(bc[x.c]||0)+x.a});return bc}
+function workCalc(){
+  var ds=Object.keys(work).filter(function(d){return mk(d)===cur});
+  var hours=0,leave=0,sick=0,dayuse=0;
+  ds.forEach(function(d){var w=work[d];
+    if(w.t==="work")hours+=w.h;else if(w.t==="leave")leave++;else if(w.t==="sick")sick++;else dayuse++});
+  var r={hours:hours,leave:leave,sick:sick,dayuse:dayuse,hasBase:!!(set.base>0)};
+  if(r.hasBase){
+    r.ot=hours*(set.base/240);
+    r.lded=leave*set.base/30;
+    r.net=set.base+r.ot-r.lded-(set.ded||0);
+  }
+  return r;
+}
+function oblMonthDue(){ /* obligations with a payment counted in the selected month */
+  var t=0;obl.forEach(function(o){
+    if(o.kind==="دين")return;
+    if(o.paid<o.count&&!(o.months&&o.months[cur]))t+=o.amount});
+  return t;
+}
 function fill(){
   var s=$("month");s.innerHTML="";
   var st={};st[cur]=1;
@@ -153,12 +287,93 @@ function fill(){
     var o=document.createElement("option");o.value=k;o.textContent=names[k%12]+" "+Math.floor(k/12);s.appendChild(o)});
   s.value=cur;
 }
-function fmt(n){return (Math.round(n*100)/100).toLocaleString("en-US")}
-function delbtn(fn){var d=document.createElement("button");d.type="button";d.className="del";d.textContent="مسح";
-  d.onclick=function(){if(d.dataset.s){fn()}else{d.dataset.s=1;d.textContent="متأكد؟"}};return d}
-/* ---- expenses (piece 1) ---- */
+/* ======= DASHBOARD ======= */
+function drender(){
+  var wc=workCalc(), ex=monthExpTotal(), due=oblMonthDue();
+  $("hexp").textContent=fmt(ex);
+  $("hobl").textContent=fmt(due);
+  if(wc.hasBase){
+    $("hnet").textContent=fmt(wc.net);
+    $("hleft").textContent=fmt(wc.net-ex);
+    $("hleftsub").textContent="صافي المرتب ناقص المصروفات";
+  }else{
+    $("hnet").textContent="-";
+    $("hleft").textContent=fmt(-ex);
+    $("hleftsub").textContent="اكتب مرتبك الأساسي من تبويب شغلي عشان الحسبة تكمل";
+  }
+  /* alerts */
+  var al=$("halerts");al.innerHTML="";
+  var isCurMonth=cur===today.getFullYear()*12+today.getMonth();
+  obl.forEach(function(o){
+    if(o.kind==="دين")return;
+    if(o.paid>=o.count)return;
+    var paidThis=o.months&&o.months[cur];
+    if(paidThis)return;
+    var b;
+    if(isCurMonth){
+      if(today.getDate()>=o.day){
+        b=el("div","warnbox red","مستحق دلوقتي: "+o.kind+" \""+o.name+"\" - "+fmt(o.amount)+" (باقي "+(o.count-o.paid)+" قسط)");
+      }else{
+        b=el("div","warnbox orange","جاي يوم "+o.day+": "+o.kind+" \""+o.name+"\" - "+fmt(o.amount));
+      }
+    }else{
+      b=el("div","warnbox orange",o.kind+" \""+o.name+"\" مش متسجل مدفوع الشهر ده - "+fmt(o.amount));
+    }
+    al.appendChild(b);
+  });
+  var bc=monthByCat();
+  Object.keys(set.budgets).forEach(function(c){
+    var b=+set.budgets[c];if(!(b>0))return;
+    var s=bc[c]||0;
+    if(s>b)al.appendChild(el("div","warnbox red","عديت ميزانية \""+c+"\": صرفت "+fmt(s)+" من "+fmt(b)));
+    else if(s>=0.8*b)al.appendChild(el("div","warnbox orange","قربت تخلص ميزانية \""+c+"\": صرفت "+fmt(s)+" من "+fmt(b)));
+  });
+  if(wc.hasBase&&wc.net-ex<0)al.appendChild(el("div","warnbox red","مصروفاتك الشهر ده أكتر من صافي مرتبك"));
+  /* category chart */
+  var ks=Object.keys(bc).sort(function(a,b){return bc[b]-bc[a]});
+  var hc=$("hchart");hc.innerHTML="";
+  $("hchartcard").hidden=!ks.length;
+  var max=0;ks.forEach(function(k){if(bc[k]>max)max=bc[k]});
+  ks.forEach(function(k){
+    var r=el("div","crow");
+    var top=el("div","top");top.appendChild(el("span",null,k));top.appendChild(el("span","amt",fmt(bc[k])));
+    var bar=el("div","bar");var i=el("i");i.style.width=(max?Math.round(bc[k]/max*100):0)+"%";bar.appendChild(i);
+    r.appendChild(top);r.appendChild(bar);hc.appendChild(r);
+  });
+  /* fixed vs variable */
+  var fx=0,vb=0;monthItems().forEach(function(x){if(x.f==="ثابت")fx+=x.a;else vb+=x.a});
+  var hf=$("hfv");hf.innerHTML="";
+  $("hfvcard").hidden=!(fx||vb);
+  if(fx||vb){
+    var tot=fx+vb;
+    [["ثابت",fx,"fix"],["متغير",vb,"var"]].forEach(function(p){
+      var r=el("div","crow");
+      var top=el("div","top");top.appendChild(el("span",null,p[0]));top.appendChild(el("span","amt",fmt(p[1])+" ("+Math.round(p[1]/tot*100)+"%)"));
+      var bar=el("div","bar");var i=el("i");i.style.width=Math.round(p[1]/tot*100)+"%";i.style.background=p[2]==="fix"?"#245":"#d98a17";bar.appendChild(i);
+      r.appendChild(top);r.appendChild(bar);hf.appendChild(r);
+    });
+  }
+  /* sections */
+  $("hfun").textContent=fmt(bc["ترفيه"]||0);
+  $("hsave").textContent=fmt(bc["ادخار"]||0);
+  $("hemerg").textContent=fmt(bc["طوارئ"]||0);
+  /* budgets */
+  var hb=$("hbud");hb.innerHTML="";
+  var any=false;
+  CATS.forEach(function(c){
+    var b=+set.budgets[c];if(!(b>0))return;any=true;
+    var s=bc[c]||0,pct=Math.min(100,Math.round(s/b*100));
+    var r=el("div","crow");
+    var top=el("div","top");top.appendChild(el("span",null,c));top.appendChild(el("span","amt",fmt(s)+" / "+fmt(b)));
+    var bar=el("div","bar"+(s>b?" over":(s>=0.8*b?" warn":"")));var i=el("i");i.style.width=pct+"%";bar.appendChild(i);
+    r.appendChild(top);r.appendChild(bar);hb.appendChild(r);
+  });
+  $("hbudcard").hidden=!any;
+}
+/* ======= EXPENSES ======= */
+var fixtype="متغير";
 function render(){
-  var items=data.filter(function(x){return mk(x.d)===cur}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.id-a.id});
+  var items=monthItems().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.id-a.id});
   var t=0,bc={};
   items.forEach(function(x){t+=x.a;bc[x.c]=(bc[x.c]||0)+x.a});
   $("total").textContent=fmt(t);
@@ -166,37 +381,39 @@ function render(){
   var l=$("list");l.innerHTML="";
   if(!items.length){l.innerHTML='<div class="meta" style="padding:10px 0">لسه مفيش مصروفات الشهر ده</div>'}
   items.forEach(function(x){
-    var r=document.createElement("div");r.className="row";
-    var a=document.createElement("div");
-    var b=document.createElement("div");b.textContent=x.c;
-    var m=document.createElement("div");m.className="meta";m.textContent=x.d+(x.n?" - "+x.n:"");
-    a.appendChild(b);a.appendChild(m);
-    var v=document.createElement("div");v.className="amt";v.textContent=fmt(x.a);
-    var d=delbtn(function(){data=data.filter(function(y){return y.id!==x.id});save();fill();render()});
+    var r=el("div","row");
+    var a=el("div");
+    a.appendChild(el("div",null,x.c));
+    var m=el("div","meta",x.d+(x.n?" - "+x.n:""));
+    a.appendChild(m);
+    var badge=el("span","badge "+(x.f==="ثابت"?"fix":"var"),x.f==="ثابت"?"ثابت":"متغير");
+    a.appendChild(badge);
+    var v=el("div","amt",fmt(x.a));
+    var d=delbtn(function(){data=data.filter(function(y){return y.id!==x.id});save();renderAll()});
     r.appendChild(a);r.appendChild(v);r.appendChild(d);l.appendChild(r);
   });
   var cl=$("catlist");cl.innerHTML="";
   var ks=Object.keys(bc).sort(function(a,b){return bc[b]-bc[a]});
   $("bycat").hidden=!ks.length;
-  ks.forEach(function(k){var r=document.createElement("div");r.className="cat";var a=document.createElement("span");a.textContent=k;var b=document.createElement("span");b.className="amt";b.textContent=fmt(bc[k]);r.appendChild(a);r.appendChild(b);cl.appendChild(r)});
+  ks.forEach(function(k){var r=el("div","kv");r.appendChild(el("span",null,k));r.appendChild(el("span","amt",fmt(bc[k])));cl.appendChild(r)});
 }
+CATS.forEach(function(c){var o=document.createElement("option");o.textContent=c;$("cat").appendChild(o)});
+[].forEach.call($("fixseg").children,function(b){
+  b.onclick=function(){fixtype=b.dataset.f;[].forEach.call($("fixseg").children,function(x){x.className=x===b?"on":""})};
+});
 $("date").value=ymd(today);
 $("add").onclick=function(){
   var a=parseFloat($("amount").value);
   if(!(a>0)){$("msg").textContent="اكتب المبلغ";return}
   if(!$("date").value){$("msg").textContent="اختار التاريخ";return}
   $("msg").textContent="";
-  data.push({id:Date.now(),a:a,c:$("cat").value,d:$("date").value,n:$("note").value.trim()});
+  data.push({id:Date.now(),a:a,c:$("cat").value,f:fixtype,d:$("date").value,n:$("note").value.trim()});
   if(!save())return;
   cur=mk($("date").value);
   $("amount").value="";$("note").value="";
-  fill();render();
+  fill();renderAll();
 };
-$("month").onchange=function(){cur=+this.value;render();wrender()};
-function step(k){var o=$("month").options,i=[].findIndex.call(o,function(x){return +x.value===cur});var j=i+k;if(j>=0&&j<o.length){cur=+o[j].value;$("month").value=cur;render();wrender()}}
-$("prev").onclick=function(){step(1)};
-$("next").onclick=function(){step(-1)};
-/* ---- work & salary (piece 2) ---- */
+/* ======= WORK ======= */
 var wtype="work";
 var tnames={work:"شغل",leave:"أجازة",sick:"أجازة مرضي",dayuse:"داي يوز"};
 $("wdate").value=ymd(today);
@@ -213,7 +430,7 @@ $("saveset").onclick=function(){
   var b=parseFloat($("base").value);
   if(!(b>0)){$("wmsg").textContent="اكتب المرتب الأساسي الأول";return}
   set.base=b;set.ded=parseFloat($("ded").value)||0;
-  ssave();$("wmsg").textContent="";wrender();
+  ssave();$("wmsg").textContent="";renderAll();
 };
 $("wadd").onclick=function(){
   var d=$("wdate").value;
@@ -228,68 +445,162 @@ $("wadd").onclick=function(){
   }
   $("wmsg").textContent="";
   if(!wsave())return;
-  cur=mk(d);fill();wrender();
+  cur=mk(d);fill();renderAll();
 };
-function kvv(k,v,big){var r=document.createElement("div");r.className="kv"+(big?" big":"");
-  var a=document.createElement("span");a.textContent=k;var b=document.createElement("span");b.className="amt";b.textContent=v;
-  r.appendChild(a);r.appendChild(b);return r}
 function wrender(){
-  var ds=Object.keys(work).filter(function(d){return mk(d)===cur}).sort();
-  var hours=0,leave=0,sick=0,dayuse=0;
-  ds.forEach(function(d){var w=work[d];
-    if(w.t==="work")hours+=w.h;else if(w.t==="leave")leave++;else if(w.t==="sick")sick++;else dayuse++});
-  var ex=0;data.forEach(function(x){if(mk(x.d)===cur)ex+=x.a});
+  var wc=workCalc();
   var s=$("wsum");s.innerHTML="";
-  if(!(set.base>0)){
+  if(!wc.hasBase){
     s.innerHTML='<div class="meta" style="padding:10px 0">اكتب المرتب الأساسي في الإعدادات فوق الأول</div>';
   }else{
-    var rate=set.base/240;
-    var ot=hours*rate;
-    var lded=leave*set.base/30;
-    var net=set.base+ot-lded-(set.ded||0);
-    var left=net-ex;
-    s.appendChild(kvv("مجموع الساعات",fmt(hours)));
-    s.appendChild(kvv("أيام الأجازة",leave+(sick?" + "+sick+" مرضي":"")+(dayuse?" + "+dayuse+" داي يوز":"")));
-    s.appendChild(kvv("الإضافي (ساعات × أساسي/240)",fmt(ot)));
-    if(lded>0)s.appendChild(kvv("خصم الأجازات",fmt(lded)));
+    s.appendChild(kvv("مجموع الساعات",fmt(wc.hours)));
+    s.appendChild(kvv("أيام الأجازة",wc.leave+(wc.sick?" + "+wc.sick+" مرضي":"")+(wc.dayuse?" + "+wc.dayuse+" داي يوز":"")));
+    s.appendChild(kvv("الإضافي (ساعات × أساسي/240)",fmt(wc.ot)));
+    if(wc.lded>0)s.appendChild(kvv("خصم الأجازات",fmt(wc.lded)));
     if(set.ded>0)s.appendChild(kvv("الخصم الثابت",fmt(set.ded)));
-    s.appendChild(kvv("صافي المرتب",fmt(net),true));
-    s.appendChild(kvv("مصروفات الشهر",fmt(ex)));
-    s.appendChild(kvv("الباقي ليك",fmt(left),true));
+    s.appendChild(kvv("صافي المرتب",fmt(wc.net),true));
+    s.appendChild(kvv("مصروفات الشهر",fmt(monthExpTotal())));
+    s.appendChild(kvv("الباقي ليك",fmt(wc.net-monthExpTotal()),true));
   }
+  var ds=Object.keys(work).filter(function(d){return mk(d)===cur}).sort().reverse();
   var l=$("wlist");l.innerHTML="";
   if(!ds.length){l.innerHTML='<div class="meta" style="padding:10px 0">لسه مفيش أيام مسجلة الشهر ده</div>'}
-  ds.slice().reverse().forEach(function(d){
+  ds.forEach(function(d){
     var w=work[d];
-    var r=document.createElement("div");r.className="row";
-    var a=document.createElement("div");
-    var b=document.createElement("div");b.textContent=tnames[w.t]||w.t;
-    var m=document.createElement("div");m.className="meta";m.textContent=d;
-    a.appendChild(b);a.appendChild(m);
-    var v=document.createElement("div");v.className="amt";v.textContent=w.t==="work"?w.h+" س":"";
-    var del=delbtn(function(){delete work[d];wsave();fill();wrender()});
+    var r=el("div","row");
+    var a=el("div");
+    a.appendChild(el("div",null,tnames[w.t]||w.t));
+    a.appendChild(el("div","meta",d));
+    var v=el("div","amt",w.t==="work"?w.h+" س":"");
+    var del=delbtn(function(){delete work[d];wsave();fill();renderAll()});
     r.appendChild(a);r.appendChild(v);r.appendChild(del);l.appendChild(r);
   });
 }
-/* ---- tabs ---- */
-$("tabexp").onclick=function(){$("tabexp").className="on";$("tabwork").className="";$("pgexp").hidden=false;$("pgwork").hidden=true};
-$("tabwork").onclick=function(){$("tabwork").className="on";$("tabexp").className="";$("pgwork").hidden=false;$("pgexp").hidden=true;wrender()};
-/* ---- backup (all data) ---- */
-$("exp").onclick=function(){var b=$("box");b.style.display="block";b.value=JSON.stringify({v:2,expenses:data,work:work,settings:set});b.select();try{document.execCommand("copy")}catch(e){}$("msg").textContent=""};
+/* ======= OBLIGATIONS ======= */
+var okind="قسط";
+[].forEach.call($("okindseg").children,function(b){
+  b.onclick=function(){
+    okind=b.dataset.k;
+    [].forEach.call($("okindseg").children,function(x){x.className=x===b?"on":""});
+    $("omonthly").style.display=okind==="دين"?"none":"block";
+    $("odebt").style.display=okind==="دين"?"block":"none";
+  };
+});
+$("oadd").onclick=function(){
+  var name=$("oname").value.trim();
+  if(!name){$("omsg").textContent="اكتب الاسم";return}
+  var o;
+  if(okind==="دين"){
+    var t=parseFloat($("ototal").value);
+    if(!(t>0)){$("omsg").textContent="اكتب إجمالي الدين";return}
+    o={id:Date.now(),kind:"دين",name:name,total:t,paid:0};
+  }else{
+    var a=parseFloat($("oamount").value),c=parseInt($("ocount").value),dy=parseInt($("oday").value);
+    if(!(a>0)){$("omsg").textContent="اكتب مبلغ القسط";return}
+    if(!(c>0)){$("omsg").textContent="اكتب عدد الأقساط";return}
+    if(!(dy>=1&&dy<=31)){$("omsg").textContent="اكتب يوم الاستحقاق (1 لحد 31)";return}
+    o={id:Date.now(),kind:okind,name:name,amount:a,count:c,paid:0,day:dy,months:{}};
+  }
+  $("omsg").textContent="";
+  obl.push(o);
+  if(!osave())return;
+  $("oname").value="";$("oamount").value="";$("ocount").value="";$("oday").value="";$("ototal").value="";
+  renderAll();
+};
+function orender(){
+  var l=$("olist");l.innerHTML="";
+  if(!obl.length){l.innerHTML='<div class="meta" style="padding:10px 0">لسه مفيش التزامات مسجلة</div>'}
+  obl.forEach(function(o){
+    var r=el("div","crow");
+    r.style.borderBottom="1px solid #eee";r.style.padding="10px 0";
+    var top=el("div","top");
+    top.appendChild(el("span",null,o.kind+" - "+o.name));
+    if(o.kind==="دين"){
+      top.appendChild(el("span","amt",fmt(o.paid)+" / "+fmt(o.total)));
+      r.appendChild(top);
+      var pct=o.total>0?Math.min(100,Math.round(o.paid/o.total*100)):0;
+      var bar=el("div","bar");var i=el("i");i.style.width=pct+"%";bar.appendChild(i);r.appendChild(bar);
+      var m=el("div","meta","فضل "+fmt(Math.max(0,o.total-o.paid))+" ("+pct+"% مدفوع)");r.appendChild(m);
+      var row=el("div","mrow");row.style.marginTop="6px";row.style.marginBottom="0";
+      var inp=el("input");inp.type="number";inp.inputMode="decimal";inp.min="0";inp.placeholder="مبلغ دفعته";inp.style.flex="1";inp.style.padding="8px";
+      var pay=el("button","sec mini","سددت");pay.type="button";
+      pay.onclick=function(){
+        var v=parseFloat(inp.value);if(!(v>0))return;
+        o.paid=Math.round((o.paid+v)*100)/100;osave();renderAll();
+      };
+      row.appendChild(inp);row.appendChild(pay);
+      row.appendChild(delbtn(function(){obl=obl.filter(function(y){return y.id!==o.id});osave();renderAll()}));
+      r.appendChild(row);
+    }else{
+      top.appendChild(el("span","amt",fmt(o.amount)+" × "+o.count));
+      r.appendChild(top);
+      var pct2=o.count>0?Math.min(100,Math.round(o.paid/o.count*100)):0;
+      var bar2=el("div","bar");var i2=el("i");i2.style.width=pct2+"%";bar2.appendChild(i2);r.appendChild(bar2);
+      var paidThis=o.months&&o.months[cur];
+      var st=o.paid>=o.count?"خلصت ✓":("مدفوع "+o.paid+" من "+o.count+" - بيستحق يوم "+o.day+(paidThis?" - مدفوع الشهر ده ✓":""));
+      r.appendChild(el("div","meta",st));
+      var row2=el("div","mrow");row2.style.marginTop="6px";row2.style.marginBottom="0";
+      if(o.paid<o.count){
+        var mp=el("button","sec mini",paidThis?"مدفوع الشهر ده ✓":"اتدفع الشهر ده");mp.type="button";
+        if(paidThis)mp.disabled=true;
+        mp.onclick=function(){
+          o.paid++;if(!o.months)o.months={};o.months[cur]=true;osave();renderAll();
+        };
+        row2.appendChild(mp);
+      }
+      row2.appendChild(delbtn(function(){obl=obl.filter(function(y){return y.id!==o.id});osave();renderAll()}));
+      r.appendChild(row2);
+    }
+    l.appendChild(r);
+  });
+}
+/* ======= SETTINGS ======= */
+function setrender(){
+  var w=$("budinputs");w.innerHTML="";
+  CATS.forEach(function(c){
+    var lab=el("label",null,c);lab.htmlFor="bud_"+c;
+    var inp=el("input");inp.id="bud_"+c;inp.type="number";inp.inputMode="decimal";inp.min="0";inp.placeholder="من غير ميزانية";
+    if(set.budgets[c]>0)inp.value=set.budgets[c];
+    w.appendChild(lab);w.appendChild(inp);
+  });
+}
+$("savebud").onclick=function(){
+  CATS.forEach(function(c){
+    var v=parseFloat($("bud_"+c).value);
+    if(v>0)set.budgets[c]=v;else delete set.budgets[c];
+  });
+  ssave();renderAll();
+};
+/* ======= BACKUP ======= */
+$("exp").onclick=function(){var b=$("box");b.style.display="block";b.value=JSON.stringify({v:3,expenses:data,work:work,settings:set,obligations:obl});b.select();try{document.execCommand("copy")}catch(e){}$("msg").textContent=""};
 $("imp").onclick=function(){$("box").style.display="block";$("box").value="";$("doimp").style.display="block"};
 $("doimp").onclick=function(){
   try{var x=JSON.parse($("box").value);
     if(Array.isArray(x)){data=x}
-    else if(x&&typeof x==="object"){data=x.expenses||[];work=x.work||{};set=x.settings||{}}
+    else if(x&&typeof x==="object"){data=x.expenses||[];work=x.work||{};set=x.settings||{};obl=x.obligations||[];if(!set.budgets)set.budgets={}}
     else throw 1;
-    save();wsave();ssave();
-    if(set.base!=null)$("base").value=set.base;
-    if(set.ded!=null)$("ded").value=set.ded;
-    fill();render();wrender();
+    save();wsave();ssave();osave();
+    if(set.base!=null)$("base").value=set.base;else $("base").value="";
+    if(set.ded!=null)$("ded").value=set.ded;else $("ded").value="";
+    fill();renderAll();
     $("box").style.display="none";$("doimp").style.display="none";
   }catch(e){$("msg").textContent="النسخة مش صحيحة"}
 };
-fill();render();
+/* ======= NAV + MONTH ======= */
+var pages=["pghome","pgexp","pgwork","pgobl","pgset"];
+[].forEach.call(document.querySelectorAll("nav button"),function(b){
+  b.onclick=function(){
+    [].forEach.call(document.querySelectorAll("nav button"),function(x){x.className=x===b?"on":""});
+    pages.forEach(function(p){$(p).hidden=p!==b.dataset.p});
+    renderAll();
+  };
+});
+$("month").onchange=function(){cur=+this.value;renderAll()};
+function step(k){var o=$("month").options,i=[].findIndex.call(o,function(x){return +x.value===cur});var j=i+k;if(j>=0&&j<o.length){cur=+o[j].value;$("month").value=cur;renderAll()}}
+$("prev").onclick=function(){step(1)};
+$("next").onclick=function(){step(-1)};
+function renderAll(){drender();render();wrender();orender();setrender()}
+fill();renderAll();
 </script>
 </body>
 </html>
