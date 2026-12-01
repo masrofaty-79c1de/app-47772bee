@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f6f5c">
+<title>مصاريفي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f1ea;color:#222;padding:14px;max-width:520px;margin-inline:auto}
+h1{font-size:22px;margin:4px 0 12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+.total{background:#1f6f5c;color:#fff;text-align:center}
+.total .n{font-size:34px;font-weight:700;direction:ltr}
+.total .s{opacity:.85;font-size:14px}
+label{display:block;font-size:14px;margin:8px 0 4px}
+input,select{width:100%;padding:12px;font-size:17px;border:1px solid #ccc;border-radius:10px;background:#fff;font-family:inherit}
+button{font-family:inherit;font-size:17px;border:0;border-radius:10px;padding:12px;width:100%;margin-top:12px;background:#1f6f5c;color:#fff}
+button.sec{background:#e8e3d6;color:#222;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;gap:8px}
+.row:last-child{border:0}
+.amt{font-weight:700;direction:ltr;white-space:nowrap}
+.meta{font-size:12px;color:#777}
+.del{width:auto;margin:0;padding:6px 10px;background:#f3d9d6;color:#a33;font-size:14px}
+.mrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.mrow button{width:auto;margin:0;padding:8px 14px}
+.mrow select{flex:1}
+.cat{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
+#msg{font-size:13px;color:#a33;min-height:16px}
+</style>
+</head>
+<body>
+<h1>مصاريفي</h1>
+
+<div class="card">
+  <div class="mrow">
+    <button type="button" class="sec" id="prev">›</button>
+    <select id="month"></select>
+    <button type="button" class="sec" id="next">‹</button>
+  </div>
+</div>
+
+<div class="card total">
+  <div class="s">إجمالي الشهر</div>
+  <div class="n" id="total">0</div>
+  <div class="s" id="count"></div>
+</div>
+
+<div class="card">
+  <label for="amount">المبلغ</label>
+  <input id="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+  <label for="cat">النوع</label>
+  <select id="cat">
+    <option>أكل</option><option>شرب</option><option>باقات</option><option>ترفيه</option>
+    <option>مواصلات</option><option>أقساط</option><option>جمعية</option><option>أخرى</option>
+  </select>
+  <label for="date">التاريخ</label>
+  <input id="date" type="date">
+  <label for="note">ملاحظة</label>
+  <input id="note" type="text" placeholder="اختياري">
+  <div id="msg"></div>
+  <button type="button" id="add">حفظ المصروف</button>
+</div>
+
+<div class="card" id="bycat" hidden><b>حسب النوع</b><div id="catlist"></div></div>
+
+<div class="card"><b>مصروفات الشهر</b><div id="list"></div></div>
+
+<div class="card">
+  <b>نسخة احتياطية</b>
+  <div class="meta">بياناتك على موبايلك بس. لو هتمسح بيانات المتصفح، خد نسخة قبلها.</div>
+  <button type="button" class="sec" id="exp">نسخ البيانات (نسخة احتياطية)</button>
+  <button type="button" class="sec" id="imp">استرجاع من نسخة</button>
+  <textarea id="box" style="display:none;width:100%;height:100px;margin-top:8px;direction:ltr"></textarea>
+  <button type="button" id="doimp" style="display:none">استرجاع</button>
+</div>
+
+<script>
+var KEY="masrofaty_v1";
+var data=[];
+try{data=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){data=[]}
+var $=function(i){return document.getElementById(i)};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){$("msg").textContent="مش قادر يحفظ على المتصفح ده";return false}}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var names=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var today=new Date();
+var cur=today.getFullYear()*12+today.getMonth();
+function fill(){
+  var s=$("month");s.innerHTML="";
+  var set={};set[cur]=1;
+  data.forEach(function(x){var p=x.d.split("-");set[(+p[0])*12+(+p[1]-1)]=1});
+  Object.keys(set).map(Number).sort(function(a,b){return b-a}).forEach(function(k){
+    var o=document.createElement("option");o.value=k;o.textContent=names[k%12]+" "+Math.floor(k/12);s.appendChild(o)});
+  s.value=cur;
+}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString("en-US")}
+function render(){
+  var items=data.filter(function(x){var p=x.d.split("-");return (+p[0])*12+(+p[1]-1)===cur}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.id-a.id});
+  var t=0,bc={};
+  items.forEach(function(x){t+=x.a;bc[x.c]=(bc[x.c]||0)+x.a});
+  $("total").textContent=fmt(t);
+  $("count").textContent=items.length+" عملية";
+  var l=$("list");l.innerHTML="";
+  if(!items.length){l.innerHTML='<div class="meta" style="padding:10px 0">لسه مفيش مصروفات الشهر ده</div>'}
+  items.forEach(function(x){
+    var r=document.createElement("div");r.className="row";
+    var a=document.createElement("div");
+    var b=document.createElement("div");b.textContent=x.c;
+    var m=document.createElement("div");m.className="meta";m.textContent=x.d+(x.n?" - "+x.n:"");
+    a.appendChild(b);a.appendChild(m);
+    var v=document.createElement("div");v.className="amt";v.textContent=fmt(x.a);
+    var d=document.createElement("button");d.type="button";d.className="del";d.textContent="مسح";
+    d.onclick=function(){if(d.dataset.s){data=data.filter(function(y){return y.id!==x.id});save();fill();render()}else{d.dataset.s=1;d.textContent="متأكد؟"}};
+    r.appendChild(a);r.appendChild(v);r.appendChild(d);l.appendChild(r);
+  });
+  var cl=$("catlist");cl.innerHTML="";
+  var ks=Object.keys(bc).sort(function(a,b){return bc[b]-bc[a]});
+  $("bycat").hidden=!ks.length;
+  ks.forEach(function(k){var r=document.createElement("div");r.className="cat";var a=document.createElement("span");a.textContent=k;var b=document.createElement("span");b.className="amt";b.textContent=fmt(bc[k]);r.appendChild(a);r.appendChild(b);cl.appendChild(r)});
+}
+$("date").value=ymd(today);
+$("add").onclick=function(){
+  var a=parseFloat($("amount").value);
+  if(!(a>0)){$("msg").textContent="اكتب المبلغ";return}
+  if(!$("date").value){$("msg").textContent="اختار التاريخ";return}
+  $("msg").textContent="";
+  data.push({id:Date.now(),a:a,c:$("cat").value,d:$("date").value,n:$("note").value.trim()});
+  if(!save())return;
+  var p=$("date").value.split("-");cur=(+p[0])*12+(+p[1]-1);
+  $("amount").value="";$("note").value="";
+  fill();render();
+};
+$("month").onchange=function(){cur=+this.value;render()};
+function step(k){var o=$("month").options,i=[].findIndex.call(o,function(x){return +x.value===cur});var j=i+k;if(j>=0&&j<o.length){cur=+o[j].value;$("month").value=cur;render()}}
+$("prev").onclick=function(){step(1)};
+$("next").onclick=function(){step(-1)};
+$("exp").onclick=function(){var b=$("box");b.style.display="block";b.value=JSON.stringify(data);b.select();try{document.execCommand("copy")}catch(e){}$("msg").textContent=""};
+$("imp").onclick=function(){$("box").style.display="block";$("box").value="";$("doimp").style.display="block"};
+$("doimp").onclick=function(){try{var x=JSON.parse($("box").value);if(!Array.isArray(x))throw 1;data=x;save();fill();render();$("box").style.display="none";$("doimp").style.display="none"}catch(e){$("msg").textContent="النسخة مش صحيحة"}};
+fill();render();
+</script>
+</body>
+</html>
