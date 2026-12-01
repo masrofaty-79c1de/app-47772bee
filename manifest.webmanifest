@@ -1,26 +1,26 @@
 {
-  "name": "مصاريفي",
-  "short_name": "مصاريفي",
-  "description": "تطبيق مصاريفك الشهرية ومرتبك والتزاماتك - بياناتك على موبايلك بس",
-  "lang": "ar",
-  "dir": "rtl",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#f4f1ea",
-  "theme_color": "#1f6f5c",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    }
-  ]
+ "name": "مصاريفي",
+ "short_name": "مصاريفي",
+ "description": "تطبيق مصاريفك الشهرية ومرتبك والتزاماتك - بياناتك على موبايلك بس",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0e1626",
+ "theme_color": "#0e1626",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "maskable"
+  }
+ ]
 }
