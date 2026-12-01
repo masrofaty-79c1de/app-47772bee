@@ -196,6 +196,15 @@ nav button{font-size:10px}
   <input id="normmult" type="number" inputmode="decimal" min="0" step="any" placeholder="1.5">
   <label for="daymult">ساعة داي يوز الشغل تحسب كام ساعة إضافي</label>
   <input id="daymult" type="number" inputmode="decimal" min="1" step="any" placeholder="2">
+  <label for="lvdays">رصيد الأجازات العادية في السنة (أيام)</label>
+  <input id="lvdays" type="number" inputmode="numeric" min="0" step="1" placeholder="21">
+  <label for="lvstart">السنة بتبدأ في شهر رقم</label>
+  <input id="lvstart" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="1">
+  <label for="lvpre">أيام أجازة أخدتها السنة دي قبل ما تستخدم التطبيق (اختياري)</label>
+  <input id="lvpre" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+  <div class="msg" id="lvmsg"></div>
+  <button type="button" class="sec" id="lvsave">حفظ رصيد الأجازات</button>
+  <div class="hint">الأجازة العادية بتخصم من الرصيد الأول، ولما يخلص بيتخصم يوم من المرتب. المرضي ربع يوم دايماً. الرصيد بيتصفر أول السنة.</div>
   <label for="cycend">آخر يوم في دورة المرتب (الدورة بتخلص يوم كام؟)</label>
   <input id="cycend" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="20">
   <div class="hint">الدورة بتبدأ تاني يوم لآخر يوم، ومسماة باسم الشهر اللي بتخلص فيه.</div>
@@ -399,7 +408,7 @@ function boot(){
   }).then(function(rs){
     TX=rs[0];ACCS=rs[1];rs[2].forEach(function(c){CATS[c.name]=c.b||0});
     rs[3].forEach(function(w){WORK[w.d]=w});OBL=rs[4];
-    rs[5].forEach(function(s){if(s.k==="salary")SAL=s.v;if(s.k==="migrated_v1")MIG=1;if(s.k==="cycle")CYC=s.v;if(s.k.indexOf("close_")===0)CLOSED[s.k.slice(6)]=s.v});AUDIT=rs[6];GOALS=rs[7]||[];
+    rs[5].forEach(function(s){if(s.k==="salary")SAL=s.v;if(s.k==="migrated_v1")MIG=1;if(s.k==="cycle")CYC=s.v;if(s.k==="leave")LV=s.v;if(s.k.indexOf("close_")===0)CLOSED[s.k.slice(6)]=s.v});AUDIT=rs[6];GOALS=rs[7]||[];
     var needMig=!MIG&&(localStorage.getItem("masrofaty_v1")||localStorage.getItem("masrofaty_work_v1")||localStorage.getItem("masrofaty_settings_v1")||localStorage.getItem("masrofaty_obl_v1"));
     var chain=Promise.resolve();
     if(needMig){
@@ -436,16 +445,16 @@ function getSal(){if(!SAL)SAL=defSal();if(!SAL.months)SAL.months={};return SAL}
 function effSal(){var s=getSal();var o=s.months?SAL.months[cur]:null;var e=o||s;return{total:e.total||0,pct:e.pct||60,ded:e.ded||0,normmult:e.normmult||1.5,daymult:e.daymult||2,base:Math.round((e.total||0)*(e.pct||60)/100)}}
 function workCalc(){
   var e=effSal();
-  var hours=0,dwh=0,leave=0,sick=0,dayuse=0;
+  var hours=0,dwh=0,leave=0,leaveDed=0,sick=0,dayuse=0;var LDM=leaveDeductMap();
   Object.keys(WORK).forEach(function(d){var w=WORK[d];if(w.del||!inCyc(d,cur))return;
     if(w.t==="work")hours+=w.h||0;else if(w.t==="dayusework")dwh+=w.h||0;
-    else if(w.t==="leave")leave++;else if(w.t==="sick")sick++;else if(w.t==="dayuse")dayuse++});
+    else if(w.t==="leave"){leave++;if(LDM[d])leaveDed++}else if(w.t==="sick")sick++;else if(w.t==="dayuse")dayuse++});
   var otH=hours*e.normmult+dwh*e.daymult;
   var ot=Math.round(otH*e.base/240);
-  var lded=leave*Math.round(e.base/30);
-  var sded=sick*Math.round(e.base/30*0.25);
+  var lded=leaveDed*Math.round(e.total/30);
+  var sded=sick*Math.round(e.total/30*0.25);
   var net=e.base+ot-lded-sded-e.ded;
-  return{e:e,hours:hours,dwh:dwh,leave:leave,sick:sick,dayuse:dayuse,otH:otH,ot:ot,lded:lded,sded:sded,net:net,hasBase:e.base>0};
+  return{e:e,hours:hours,dwh:dwh,leave:leave,leaveDed:leaveDed,sick:sick,dayuse:dayuse,otH:otH,ot:ot,lded:lded,sded:sded,net:net,hasBase:e.base>0};
 }
 /* obligations */
 function liveObl(){return OBL.filter(function(o){return !o.del})}
@@ -519,7 +528,7 @@ function trender(){
 </script>
 <script>
 /* ======= WORK ======= */
-function popSet(){$("cycend").value=CYC.end||20;var s=getSal();$("stotal").value=s.total!=null?s.total/100:"";$("spct").value=s.pct||60;$("ded").value=s.ded!=null?s.ded/100:"";$("daymult").value=s.daymult||2;$("normmult").value=s.normmult||1.5}
+function popSet(){$("lvdays").value=LV.days;$("lvstart").value=LV.start;$("lvpre").value=LV.pre[lvYear(ymd(today))]||"";$("cycend").value=CYC.end||20;var s=getSal();$("stotal").value=s.total!=null?s.total/100:"";$("spct").value=s.pct||60;$("ded").value=s.ded!=null?s.ded/100:"";$("daymult").value=s.daymult||2;$("normmult").value=s.normmult||1.5}
 function wrender(){
   var wc=workCalc();
   var s=$("wsum");s.innerHTML="";
@@ -529,9 +538,11 @@ function wrender(){
     s.appendChild(kvv("إجمالي المرتب",fmt(wc.e.total)));
     s.appendChild(kvv("الأساسي ("+wc.e.pct+"%)",fmt(wc.e.base)));
     s.appendChild(kvv("مجموع الساعات",fmtH(wc.hours)+(wc.dwh?" + "+fmtH(wc.dwh)+" داي يوز × "+wc.e.daymult:"")));
-    s.appendChild(kvv("أيام الأجازة",wc.leave+(wc.sick?" + "+wc.sick+" مرضي":"")+(wc.dayuse?" + "+wc.dayuse+" داي يوز راحة":"")));
+    var lb=leaveBalance(cycEnd(cur));
+    var lr=kvv("رصيد الأجازات ("+lb.y+")",lb.over>0?"خلص (زيادة "+lb.over+" يوم)":"باقي "+lb.left+" من "+lb.total);lr.id="lvrow";s.appendChild(lr);
+    s.appendChild(kvv("أيام الأجازة",wc.leave+(wc.leaveDed?" (اتخصم "+wc.leaveDed+")":"")+(wc.sick?" + "+wc.sick+" مرضي":"")+(wc.dayuse?" + "+wc.dayuse+" داي يوز راحة":"")));
     s.appendChild(kvv("الإضافي (ساعات × معامل × أساسي/240)",fmt(wc.ot)));
-    if(wc.lded>0)s.appendChild(kvv("خصم الأجازات",fmt(wc.lded)));
+    if(wc.lded>0)s.appendChild(kvv("خصم الأجازات (بعد الرصيد)",fmt(wc.lded)));
     if(wc.sded>0)s.appendChild(kvv("خصم الأجازة المرضي (ربع يوم لكل يوم)",fmt(wc.sded)));
     if(wc.e.ded>0)s.appendChild(kvv("الخصم الثابت",fmt(wc.e.ded)));
     s.appendChild(kvv("صافي المرتب",fmt(wc.net),true));
@@ -545,14 +556,14 @@ function trender2(){
   var e=effSal();
   var days=cycDays(cur);
   var t=$("wtable");t.innerHTML="";
-  var TH=0,TO=0,TOV=0,TD=0,logged=0;
+  var TH=0,TO=0,TOV=0,TD=0,logged=0;var LDM2=leaveDeductMap();
   days.forEach(function(dt){
     var k0=ymd(dt);var w0=WORK[k0];if(!w0||w0.del)return;
     logged++;
     var hh0=(w0.t==="work"||w0.t==="dayusework")?(w0.h||0):0;
     var m0=w0.t==="dayusework"?e.daymult:e.normmult;
     TH+=hh0;TO+=hh0*m0;
-    if(e.base>0){TOV+=hh0*m0*e.base/240;if(w0.t==="leave")TD+=e.base/30;if(w0.t==="sick")TD+=e.base/30*0.25}
+    if(e.base>0){TOV+=hh0*m0*e.base/240;if(w0.t==="leave"&&LDM2[k0])TD+=e.total/30;if(w0.t==="sick")TD+=e.total/30*0.25}
   });
   var rg=el("div","hint","دورة مرتب "+MN[cur%12]+": من "+dshort(days[0])+" لـ "+dshort(days[days.length-1]));rg.id="cycrange";t.appendChild(rg);
   var ch=el("div","chips");
@@ -613,8 +624,8 @@ function openDay(ds){
     if((selType==="work"||selType==="dayusework")&&v>0){
       var m=selType==="dayusework"?e.daymult:e.normmult;
       prev.textContent="إضافي "+fmtH(v*m)+" س"+(e.base>0?" ≈ "+fmt(Math.round(v*m*e.base/240))+" ج":"");
-    }else if(selType==="leave"&&e.base>0){prev.textContent="خصم "+fmt(Math.round(e.base/30))+" ج من المرتب"}
-    else if(selType==="sick"&&e.base>0){prev.textContent="خصم "+fmt(Math.round(e.base/30*0.25))+" ج (ربع يوم)"}
+    }else if(selType==="leave"){var lbp=leaveBalance(ds);prev.textContent=(WORK[ds]&&WORK[ds].t==="leave"?"":"بعد اليوم ده ")+(lbp.left>0?"هيفضل "+(WORK[ds]&&WORK[ds].t==="leave"?lbp.left:Math.max(0,lbp.left-1))+" من رصيد الأجازات، مفيش خصم":(e.base>0?"الرصيد خلص، خصم "+fmt(Math.round(e.total/30))+" ج":"الرصيد خلص"))}
+    else if(selType==="sick"&&e.base>0){prev.textContent="خصم "+fmt(Math.round(e.total/30*0.25))+" ج (ربع يوم)"}
     else if(selType==="dayuse"){prev.textContent="راحة، مفيش خصم"}
   }
   function refresh(){
@@ -761,14 +772,28 @@ function importAll(txt){
   }).then(function(){
     TX=o.tx||[];ACCS=o.accs||[];CATS={};(o.cats||[]).forEach(function(c){CATS[c.name]=c.b||0});
     WORK={};(o.work||[]).forEach(function(w){WORK[w.d]=w});OBL=o.obl||[];
-    SAL=null;CYC={end:20};CLOSED={};GOALS=o.goals||[];(o.sets||[]).forEach(function(s){if(s.k==="salary")SAL=s.v;if(s.k==="cycle")CYC=s.v;if(s.k.indexOf("close_")===0)CLOSED[s.k.slice(6)]=s.v});
+    SAL=null;CYC={end:20};LV={days:21,start:1,pre:{}};CLOSED={};GOALS=o.goals||[];(o.sets||[]).forEach(function(s){if(s.k==="salary")SAL=s.v;if(s.k==="cycle")CYC=s.v;if(s.k==="leave")LV=s.v;if(s.k.indexOf("close_")===0)CLOSED[s.k.slice(6)]=s.v});
     audit("sets","import","restore",null);
   });
 }
 </script>
 <script>
 /* ======= PHASE 2: cycle, goals, debt plan, reports, audit, trash ======= */
-var GOALS=[],CLOSED={},CYC={end:20};
+var GOALS=[],CLOSED={},CYC={end:20},LV={days:21,start:1,pre:{}};
+function lvYear(ds){var y=+ds.slice(0,4),m=+ds.slice(5,7);return m>=(LV.start||1)?y:y-1}
+function leaveDates(){var a=[];Object.keys(WORK).forEach(function(d){var w=WORK[d];if(w&&!w.del&&w.t==="leave")a.push(d)});return a.sort()}
+/* is this leave day beyond the yearly balance? returns map date->true if deducted */
+function leaveDeductMap(){
+  var seen={},m={};
+  leaveDates().forEach(function(d){var y=lvYear(d);var n=(seen[y]||0)+(LV.pre[y]||0);seen[y]=(seen[y]||0)+1;if(n>=(LV.days||0))m[d]=true});
+  return m;
+}
+function leaveBalance(ds){/* remaining balance for the leave year of ds, counting leave days up to ds */
+  var y=lvYear(ds),used=LV.pre[y]||0;
+  leaveDates().forEach(function(d){if(lvYear(d)===y&&d<=ds)used++});
+  return{y:y,total:LV.days||0,used:used,left:Math.max(0,(LV.days||0)-used),over:Math.max(0,used-(LV.days||0))};
+}
+function lvSave(){put("sets",{k:"leave",v:LV});audit("sets","leave","leave",LV)}
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function mlabel(k){return MN[((k%12)+12)%12]+" "+Math.floor(k/12)}
 function withMonth(k,fn){var o=cur;cur=k;try{return fn()}finally{cur=o}}
@@ -933,7 +958,7 @@ function rrender(){
 }
 /* ---- audit viewer + trash ---- */
 var ALAB={tx:"حركة",obl:"التزام",work:"يوم شغل",accs:"حساب",cats:"نوع",sets:"إعدادات",goals:"هدف"};
-var OLAB={create:"إضافة","delete":"مسح",upsert:"تسجيل",payment:"دفعة","pay-month":"دفع شهر",restore:"استرجاع",budget:"ميزانية",salary:"المرتب",migrate:"ترحيل",close:"قفل شهر",reopen:"فتح شهر",plan:"خطة سداد","import":"استرجاع نسخة",cycle:"دورة المرتب"};
+var OLAB={create:"إضافة","delete":"مسح",upsert:"تسجيل",payment:"دفعة","pay-month":"دفع شهر",restore:"استرجاع",budget:"ميزانية",salary:"المرتب",migrate:"ترحيل",close:"قفل شهر",reopen:"فتح شهر",plan:"خطة سداد","import":"استرجاع نسخة",cycle:"دورة المرتب",leave:"رصيد الأجازات"};
 function auditRender(){
   var b=$("auditbox");b.innerHTML="";
   allRecs("audit").then(function(rs){
@@ -958,6 +983,16 @@ function trashRender(){
   ACCS.forEach(function(a){if(a.del)add("حساب "+a.name,"","accs",a)});
   if(!n)l.innerHTML='<div class="meta" style="padding:8px 0">السلة فاضية</div>';
 }
+$("lvsave").onclick=function(){
+  var d=parseInt($("lvdays").value),st=parseInt($("lvstart").value)||1,pr=parseInt($("lvpre").value)||0;
+  if(!(d>=0)){$("lvmsg").textContent="اكتب رصيد الأجازات";return}
+  if(!(st>=1&&st<=12)){$("lvmsg").textContent="شهر بداية السنة من 1 لـ 12";return}
+  var oldY=lvYear(ymd(today));
+  LV.days=d;LV.start=st;var ny=lvYear(ymd(today));
+  if(oldY!==ny)delete LV.pre[oldY];
+  if(pr>0)LV.pre[ny]=pr;else delete LV.pre[ny];
+  $("lvmsg").textContent="";lvSave();renderAll();
+};
 $("auditb").onclick=function(){var b=$("auditbox");b.hidden=!b.hidden;if(!b.hidden)auditRender()};
 $("cycend").onchange=function(){var v=parseInt(this.value);if(!(v>=1&&v<=31))return;CYC={end:v};put("sets",{k:"cycle",v:CYC});audit("sets","cycle","cycle",CYC);renderAll()};
 </script>
