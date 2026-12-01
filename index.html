@@ -112,6 +112,12 @@ nav button.on{color:var(--gold);font-weight:700}
 nav button.on .i{transform:scale(1.1)}
 textarea{width:100%;min-height:90px;padding:10px;font-size:12px;border:1px solid var(--border);border-radius:10px;background:var(--card2);color:var(--text);font-family:monospace;direction:ltr}
 nav button{font-size:10px}
+.mcard{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer}
+.mcard .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mgrid{display:flex;gap:6px;text-align:center}
+.mgrid>div{flex:1}
+.mgrid .v{font-weight:700;direction:ltr;color:var(--gold2);font-size:15px}
+.mgrid .k{font-size:11px;color:var(--muted)}
 .trend{display:flex;gap:6px;align-items:flex-end;margin-top:8px}
 .tcol{flex:1;text-align:center}
 .tbars{display:flex;gap:3px;align-items:flex-end;justify-content:center;height:104px}
@@ -265,7 +271,17 @@ nav button{font-size:10px}
 <div class="card"><h2>خطة سداد الديون</h2><div id="dplan"></div></div>
 </div>
 
+<div id="pgfile" hidden>
+<button type="button" class="sec" id="fback" style="margin-top:0;margin-bottom:12px">‹ رجوع للأرشيف</button>
+<div id="mfile"></div>
+</div>
+
 <div id="pgrep" hidden>
+<div class="card"><h2>أرشيف الشهور</h2>
+  <div class="hint">كل شهر ليه ملف لوحده. دوس على الشهر تفتح ملفه كامل.</div>
+  <label style="display:flex;align-items:center;gap:8px"><input id="carrychk" type="checkbox" style="width:auto"> رحّل الباقي من كل شهر للشهر اللي بعده</label>
+  <div class="hint">لو مقفول (الوضع العادي) كل شهر بيتحسب لوحده من غير ما الباقي يتنقل.</div>
+  <div id="arch"></div></div>
 <div class="card"><h2>قفل الشهر</h2><div id="rclose"></div></div>
 <div class="card"><h2>آخر 6 شهور</h2><div id="rtrend"></div></div>
 <div class="card"><h2>مقارنة بالشهر اللي فات</h2><div id="rcmp"></div></div>
@@ -408,7 +424,7 @@ function boot(){
   }).then(function(rs){
     TX=rs[0];ACCS=rs[1];rs[2].forEach(function(c){CATS[c.name]=c.b||0});
     rs[3].forEach(function(w){WORK[w.d]=w});OBL=rs[4];
-    rs[5].forEach(function(s){if(s.k==="salary")SAL=s.v;if(s.k==="migrated_v1")MIG=1;if(s.k==="cycle")CYC=s.v;if(s.k==="leave")LV=s.v;if(s.k.indexOf("close_")===0)CLOSED[s.k.slice(6)]=s.v});AUDIT=rs[6];GOALS=rs[7]||[];
+    rs[5].forEach(function(s){if(s.k==="salary")SAL=s.v;if(s.k==="migrated_v1")MIG=1;if(s.k==="cycle")CYC=s.v;if(s.k==="leave")LV=s.v;if(s.k==="carry")CARRY=s.v;if(s.k.indexOf("close_")===0)CLOSED[s.k.slice(6)]=s.v});AUDIT=rs[6];GOALS=rs[7]||[];
     var needMig=!MIG&&(localStorage.getItem("masrofaty_v1")||localStorage.getItem("masrofaty_work_v1")||localStorage.getItem("masrofaty_settings_v1")||localStorage.getItem("masrofaty_obl_v1"));
     var chain=Promise.resolve();
     if(needMig){
@@ -467,13 +483,14 @@ function bar(pct,over){var b=el("div","bar"+(over?" over":pct>80?" warn":""));va
 function drender(){
   var wc=workCalc();
   var me=monthExpTotal();
-  $("hleft").textContent=fmt(wc.net-me);
+  $("hleft").textContent=fmt(wc.net-me+carryIn(cur));
   $("hnet").textContent=fmt(wc.net);
   $("hexp").textContent=fmt(me);
   $("hobl").textContent=fmt(oblDueMonth());
   var ac=$("haccs");ac.innerHTML="";
   liveAccs().forEach(function(a){var c=el("div","acc");c.appendChild(el("div","an",a.name));c.appendChild(el("div","av",fmt(accBalance(a))));ac.appendChild(c)});
   var al=$("halerts");al.innerHTML="";
+  if(CARRY.on){var ci=carryIn(cur);if(ci!==0){var cw=el("div","warnbox "+(ci>0?"green":"red"),"رصيد مرحّل من الشهر اللي فات: "+fmt(ci));cw.id="hcarry";al.appendChild(cw)}}
   var bc=monthByCat();
   Object.keys(CATS).forEach(function(c){var b=CATS[c];if(b>0&&(bc[c]||0)>b){var w=el("div","warnbox red","عديت ميزانية "+c+" ("+fmt(bc[c])+" من "+fmt(b)+")");al.appendChild(w)}});
   var td=today.getDate();
@@ -688,7 +705,7 @@ function orender(){
       var row=el("div","mrow");
       var inp=el("input");inp.type="number";inp.inputMode="decimal";inp.min="0";inp.step="any";inp.placeholder="دفعت كام؟";inp.style.flex="1";
       var pb=el("button","mini","سجّل دفعة");
-      pb.onclick=function(){var v=parseFloat(inp.value);if(!(v>0))return;o.paid+=toP(v);o.up=now();put("obl",o);audit("obl","payment",o.id,{v:toP(v)});renderAll()};
+      pb.onclick=function(){var v=parseFloat(inp.value);if(!(v>0))return;o.paid+=toP(v);(o.pays=o.pays||[]).push({m:mk(ymd(today)),a:toP(v),ts:now()});o.up=now();put("obl",o);audit("obl","payment",o.id,{v:toP(v)});renderAll()};
       row.appendChild(inp);row.appendChild(pb);box.appendChild(row);
     }else{
       var done=o.paid>=o.count;
@@ -772,7 +789,7 @@ function importAll(txt){
   }).then(function(){
     TX=o.tx||[];ACCS=o.accs||[];CATS={};(o.cats||[]).forEach(function(c){CATS[c.name]=c.b||0});
     WORK={};(o.work||[]).forEach(function(w){WORK[w.d]=w});OBL=o.obl||[];
-    SAL=null;CYC={end:20};LV={days:21,start:1,pre:{}};CLOSED={};GOALS=o.goals||[];(o.sets||[]).forEach(function(s){if(s.k==="salary")SAL=s.v;if(s.k==="cycle")CYC=s.v;if(s.k==="leave")LV=s.v;if(s.k.indexOf("close_")===0)CLOSED[s.k.slice(6)]=s.v});
+    SAL=null;CARRY={on:false};CYC={end:20};LV={days:21,start:1,pre:{}};CLOSED={};GOALS=o.goals||[];(o.sets||[]).forEach(function(s){if(s.k==="salary")SAL=s.v;if(s.k==="cycle")CYC=s.v;if(s.k==="leave")LV=s.v;if(s.k==="carry")CARRY=s.v;if(s.k.indexOf("close_")===0)CLOSED[s.k.slice(6)]=s.v});
     audit("sets","import","restore",null);
   });
 }
@@ -958,7 +975,7 @@ function rrender(){
 }
 /* ---- audit viewer + trash ---- */
 var ALAB={tx:"حركة",obl:"التزام",work:"يوم شغل",accs:"حساب",cats:"نوع",sets:"إعدادات",goals:"هدف"};
-var OLAB={create:"إضافة","delete":"مسح",upsert:"تسجيل",payment:"دفعة","pay-month":"دفع شهر",restore:"استرجاع",budget:"ميزانية",salary:"المرتب",migrate:"ترحيل",close:"قفل شهر",reopen:"فتح شهر",plan:"خطة سداد","import":"استرجاع نسخة",cycle:"دورة المرتب",leave:"رصيد الأجازات"};
+var OLAB={create:"إضافة","delete":"مسح",upsert:"تسجيل",payment:"دفعة","pay-month":"دفع شهر",restore:"استرجاع",budget:"ميزانية",salary:"المرتب",migrate:"ترحيل",close:"قفل شهر",reopen:"فتح شهر",plan:"خطة سداد","import":"استرجاع نسخة",cycle:"دورة المرتب",leave:"رصيد الأجازات",carry:"ترحيل الباقي"};
 function auditRender(){
   var b=$("auditbox");b.innerHTML="";
   allRecs("audit").then(function(rs){
@@ -998,6 +1015,147 @@ $("cycend").onchange=function(){var v=parseInt(this.value);if(!(v>=1&&v<=31))ret
 </script>
 
 <script>
+/* ======= PHASE 3: per-month file, archive, carryover ======= */
+var CARRY={on:false};
+function cycMonthOf(ds){var k=mk(ds);return (+ds.slice(8,10))>cycEndDay(k)?k+1:k}
+function monthsWithData(){
+  var set={};set[mk(ymd(today))]=1;
+  TX.forEach(function(t){if(!t.del)set[mk(t.d)]=1});
+  Object.keys(WORK).forEach(function(d){var w=WORK[d];if(w&&!w.del)set[cycMonthOf(d)]=1});
+  OBL.forEach(function(o){if(o.del)return;Object.keys(o.months||{}).forEach(function(k){set[+k]=1});(o.pays||[]).forEach(function(p){set[p.m]=1})});
+  Object.keys(CLOSED).forEach(function(k){set[+k]=1});
+  return Object.keys(set).map(Number).sort(function(a,b){return b-a});
+}
+function oblPaidIn(k){
+  var inst=0,debt=0,list=[];
+  liveObl().forEach(function(o){
+    if(o.kind==="دين"){(o.pays||[]).forEach(function(p){if(p.m===k){debt+=p.a;list.push({kind:o.kind,name:o.name,a:p.a})}})}
+    else if(o.months&&o.months[k]){inst+=o.amt;list.push({kind:o.kind,name:o.name,a:o.amt})}
+  });
+  return{inst:inst,debt:debt,list:list,total:inst+debt};
+}
+function carryIn(k){
+  if(!CARRY.on)return 0;
+  var ms=monthsWithData();var k0=ms[ms.length-1];
+  if(k<=k0)return 0;
+  var c=0;
+  ms.slice().reverse().forEach(function(i){if(i<k){var s=mstats(i);c=c+s.left-oblPaidIn(i).total}});
+  return c;
+}
+function mdata(k){return withMonth(k,function(){
+  var s=mstats(k),wc=workCalc();
+  var tx=monthTx();
+  var exps=tx.filter(function(x){return x.kind==="exp"}),incs=tx.filter(function(x){return x.kind==="inc"}),trs=tx.filter(function(x){return x.kind==="tr"});
+  var fixed=0,vari=0;exps.forEach(function(x){if(x.f==="ثابت")fixed+=x.a;else vari+=x.a});
+  var goalsIn=exps.filter(function(x){return x.goal!=null});
+  var ob=oblPaidIn(k);
+  var ci=carryIn(k);
+  return{k:k,s:s,wc:wc,exps:exps,incs:incs,trs:trs,fixed:fixed,vari:vari,goalsIn:goalsIn,ob:ob,carry:ci,
+    afterOb:s.left-ob.total,total:ci+s.left-ob.total,count:tx.length}
+})}
+function ssec(title){var c=el("div","card");c.appendChild(el("h2",null,title));return c}
+function frender(){
+  var root=$("mfile");root.innerHTML="";
+  var k=cur,d=mdata(k),wc=d.wc,e=wc.e;
+  var head=ssec("ملف "+mlabel(k));
+  head.appendChild(el("div","hint","دورة المرتب: من "+dshort(cycStartDate(k))+" لـ "+dshort(cycEndDate(k))+" · المصروفات: شهر "+MN[k%12]+" كامل"));
+  var cl=CLOSED[k];
+  var st=el("div","warnbox "+(cl?"green":"orange"),cl?"الشهر ده مقفول ✓ يوم "+ymd(new Date(cl.at)):"الشهر لسه مفتوح");st.id="fstatus";head.appendChild(st);
+  root.appendChild(head);
+  var hero=el("div","hero");hero.appendChild(el("div","k","الباقي ليك آخر الشهر"));var hn=el("div","n",fmt(d.total));hn.id="ftotal";hero.appendChild(hn);
+  hero.appendChild(el("div","s",CARRY.on?"شامل الرصيد المرحّل من الشهر اللي فات":"الشهر ده لوحده، من غير ترحيل"));root.appendChild(hero);
+  /* salary */
+  var sal=ssec("المرتب (دورة "+MN[k%12]+")");sal.id="fsal";
+  if(!wc.hasBase)sal.appendChild(el("div","meta","مفيش إجمالي مرتب متسجل. اكتبه في شغلي"));
+  else{
+    sal.appendChild(kvv("إجمالي المرتب",fmt(e.total)));
+    sal.appendChild(kvv("الأساسي ("+e.pct+"%)",fmt(e.base)));
+    sal.appendChild(kvv("الإضافي ("+fmtH(wc.otH)+" ساعة)",fmt(wc.ot)));
+    var lb=leaveBalance(cycEnd(k));
+    sal.appendChild(kvv("أجازات عادية",wc.leave+" يوم"+(wc.leaveDed?" (اتخصم "+wc.leaveDed+")":"")));
+    sal.appendChild(kvv("أجازة مرضي",String(wc.sick)+" يوم"));
+    sal.appendChild(kvv("رصيد الأجازات ("+lb.y+")",lb.over>0?"خلص (زيادة "+lb.over+" يوم)":"باقي "+lb.left+" من "+lb.total));
+    if(wc.lded>0)sal.appendChild(kvv("خصم الأجازات",fmt(wc.lded)));
+    if(wc.sded>0)sal.appendChild(kvv("خصم المرضي",fmt(wc.sded)));
+    if(e.ded>0)sal.appendChild(kvv("الخصم الثابت",fmt(e.ded)));
+    sal.appendChild(kvv("صافي المرتب",fmt(wc.net),true));
+  }
+  root.appendChild(sal);
+  /* income extra */
+  var inc=ssec("دخل إضافي");inc.id="finc";
+  if(!d.incs.length)inc.appendChild(el("div","meta","مفيش دخل إضافي"));
+  d.incs.sort(function(a,b){return a.d<b.d?1:-1}).forEach(function(x){inc.appendChild(kvv(x.d+(x.n?" · "+x.n:""),"+"+fmt(x.a)))});
+  root.appendChild(inc);
+  /* expenses by category */
+  var ex=ssec("المصروفات ("+fmt(d.s.exp)+")");ex.id="fexp";
+  var bc=d.s.bc;var mx=0;Object.keys(bc).forEach(function(c){if(bc[c]>mx)mx=bc[c]});
+  if(!mx)ex.appendChild(el("div","meta","مفيش مصروفات الشهر ده"));
+  Object.keys(bc).sort(function(a,b){return bc[b]-bc[a]}).forEach(function(c){var r=el("div","crow");var t=el("div","top");t.appendChild(el("span",null,c));t.appendChild(el("span","amt",fmt(bc[c])));r.appendChild(t);r.appendChild(bar(bc[c]/mx*100,false));ex.appendChild(r)});
+  if(d.s.exp){ex.appendChild(kvv("ثابت",fmt(d.fixed)));ex.appendChild(kvv("متغير",fmt(d.vari)))}
+  root.appendChild(ex);
+  /* by day */
+  var dy=ssec("المصروفات يوم بيوم");dy.id="fdays";
+  var byd={};d.exps.forEach(function(x){(byd[x.d]=byd[x.d]||[]).push(x)});
+  var ds=Object.keys(byd).sort().reverse();
+  if(!ds.length)dy.appendChild(el("div","meta","مفيش حاجة"));
+  ds.forEach(function(day){
+    var tot=0;byd[day].forEach(function(x){tot+=x.a});
+    var h=el("div","kv big fday");h.appendChild(el("span",null,day));h.appendChild(el("span","amt",fmt(tot)));dy.appendChild(h);
+    byd[day].forEach(function(x){var r=el("div","row");var a=el("div");a.appendChild(el("div",null,x.c+(x.f==="ثابت"?" · ثابت":"")));if(x.n)a.appendChild(el("div","meta",x.n));r.appendChild(a);r.appendChild(el("div","amt","-"+fmt(x.a)));dy.appendChild(r)});
+  });
+  root.appendChild(dy);
+  /* obligations */
+  var ob=ssec("الأقساط والجمعيات والديون اللي اتدفعت");ob.id="fobl";
+  if(!d.ob.list.length)ob.appendChild(el("div","meta","مفيش حاجة اتدفعت الشهر ده"));
+  d.ob.list.forEach(function(x){ob.appendChild(kvv(x.kind+" "+x.name,fmt(x.a)))});
+  if(d.ob.list.length){ob.appendChild(kvv("أقساط وجمعيات",fmt(d.ob.inst)));ob.appendChild(kvv("سداد ديون",fmt(d.ob.debt)));ob.appendChild(kvv("الإجمالي",fmt(d.ob.total),true))}
+  root.appendChild(ob);
+  /* savings */
+  var sv=ssec("الادخار");sv.id="fsave";
+  sv.appendChild(kvv("إجمالي الادخار",fmt(d.s.save)));
+  d.goalsIn.forEach(function(x){var g=GOALS.filter(function(g){return g.id===x.goal})[0];sv.appendChild(kvv(x.d+" · "+(g?g.name:"هدف"),fmt(x.a)))});
+  root.appendChild(sv);
+  /* transfers */
+  if(d.trs.length){var tr=ssec("تحويلات (مش دخل ولا مصروف)");tr.id="ftr";d.trs.forEach(function(x){tr.appendChild(kvv(x.d,fmt(x.a)))});root.appendChild(tr)}
+  /* balance */
+  var bl=ssec("الحساب الختامي");bl.id="fbal";
+  bl.appendChild(kvv("صافي المرتب",fmt(d.s.net)));
+  bl.appendChild(kvv("دخل إضافي",fmt(d.s.extra)));
+  bl.appendChild(kvv("المصروفات","-"+fmt(d.s.exp)));
+  bl.appendChild(kvv("الباقي قبل الالتزامات",fmt(d.s.left),true));
+  bl.appendChild(kvv("الأقساط والديون المدفوعة","-"+fmt(d.ob.total)));
+  bl.appendChild(kvv("الباقي بعد الالتزامات",fmt(d.afterOb),true));
+  if(CARRY.on){bl.appendChild(kvv("رصيد مرحّل من الشهر اللي فات",fmt(d.carry)));bl.appendChild(kvv("الإجمالي",fmt(d.total),true))}
+  root.appendChild(bl);
+}
+function arender(){
+  $("carrychk").checked=!!CARRY.on;
+  var l=$("arch");l.innerHTML="";
+  monthsWithData().forEach(function(k){
+    var d=mdata(k);
+    var c=el("div","mcard");c.dataset.k=k;
+    var t=el("div","top");t.appendChild(el("b",null,mlabel(k)));
+    t.appendChild(el("span","badge"+(CLOSED[k]?" inc":""),CLOSED[k]?"مقفول ✓":"مفتوح"));c.appendChild(t);
+    var g=el("div","mgrid");
+    [["المرتب",d.s.net],["المصروفات",d.s.exp],["الباقي",d.afterOb]].forEach(function(p){var x=el("div");x.appendChild(el("div","v",fmt(p[1])));x.appendChild(el("div","k",p[0]));g.appendChild(x)});
+    c.appendChild(g);
+    c.appendChild(el("div","hint",d.count+" حركة"+(d.ob.list.length?" · "+d.ob.list.length+" التزام مدفوع":"")));
+    c.onclick=function(){openFile(k)};
+    l.appendChild(c);
+  });
+}
+function openFile(k){
+  cur=k;fill();
+  ["pghome","pgtx","pgwork","pgobl","pggoal","pgrep","pgset"].forEach(function(p){$(p).hidden=true});
+  $("pgfile").hidden=false;
+  [].forEach.call(document.querySelectorAll("nav button"),function(x){x.className=x.dataset.p==="pgrep"?"on":""});
+  renderAll();window.scrollTo(0,0);
+}
+$("fback").onclick=function(){$("pgfile").hidden=true;$("pgrep").hidden=false;renderAll();window.scrollTo(0,0)};
+$("carrychk").onchange=function(){CARRY={on:this.checked};put("sets",{k:"carry",v:CARRY});audit("sets","carry","carry",CARRY);renderAll()};
+</script>
+
+<script>
 /* ======= HANDLERS ======= */
 function fill(){
   var ms=$("month");var sel=ms.value;
@@ -1009,8 +1167,8 @@ function fill(){
   accOptions($("tacc"),true);accOptions($("ttacc"),true);
   catOptions();
 }
-function renderAll(){drender();trender();wrender();orender();grender();rrender();setrender();trashRender()}
-var pages=["pghome","pgtx","pgwork","pgobl","pggoal","pgrep","pgset"];
+function renderAll(){drender();trender();wrender();orender();grender();rrender();arender();frender();setrender();trashRender()}
+var pages=["pghome","pgtx","pgwork","pgobl","pggoal","pgrep","pgset","pgfile"];
 [].forEach.call(document.querySelectorAll("nav button"),function(b){
   b.onclick=function(){
     [].forEach.call(document.querySelectorAll("nav button"),function(x){x.className=x===b?"on":""});
