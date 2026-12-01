@@ -145,10 +145,17 @@ nav button.on .i{transform:scale(1.1)}
 <div id="pgwork" hidden>
 <div class="card">
   <h2>إعدادات المرتب</h2>
-  <label for="base">المرتب الأساسي</label>
-  <input id="base" type="number" inputmode="decimal" min="0" step="any" placeholder="اكتب مرتبك الأساسي">
+  <label for="stotal">إجمالي المرتب</label>
+  <input id="stotal" type="number" inputmode="decimal" min="0" step="any" placeholder="اكتب إجمالي مرتبك">
+  <label for="spct">نسبة الأساسي من المرتب %</label>
+  <input id="spct" type="number" inputmode="decimal" min="1" max="100" step="any" placeholder="60">
   <label for="ded">خصم ثابت (لو فيه)</label>
   <input id="ded" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+  <label for="normmult">ساعة الإضافي العادية تحسب كام ساعة</label>
+  <input id="normmult" type="number" inputmode="decimal" min="0" step="any" placeholder="1.5">
+  <label for="daymult">ساعة داي يوز الشغل تحسب كام ساعة إضافي</label>
+  <input id="daymult" type="number" inputmode="decimal" min="1" step="any" placeholder="2">
+  <label style="display:flex;align-items:center;gap:8px"><input id="monly" type="checkbox" style="width:auto"> للشهر المعروض بس (استثناء شهري)</label>
   <button type="button" id="saveset">حفظ الإعدادات</button>
   <div class="hint">الأرقام دي بتتحفظ على موبايلك بس، وبتقدر تغيرها أي وقت.</div>
 </div>
@@ -160,7 +167,8 @@ nav button.on .i{transform:scale(1.1)}
     <button type="button" data-t="work" class="on">شغل</button>
     <button type="button" data-t="leave">أجازة</button>
     <button type="button" data-t="sick">أجازة مرضي</button>
-    <button type="button" data-t="dayuse">داي يوز</button>
+    <button type="button" data-t="dayuse">داي يوز راحة</button>
+    <button type="button" data-t="dayusework">داي يوز شغل</button>
   </div>
   <div id="hourswrap">
     <label for="hours">عدد الساعات</label>
@@ -259,17 +267,32 @@ function kvv(k,v,big){var r=el("div","kv"+(big?" big":""));r.appendChild(el("spa
 function monthItems(){return data.filter(function(x){return mk(x.d)===cur})}
 function monthExpTotal(){var t=0;monthItems().forEach(function(x){t+=x.a});return t}
 function monthByCat(){var bc={};monthItems().forEach(function(x){bc[x.c]=(bc[x.c]||0)+x.a});return bc}
+function migrateSet(){
+  if(set.base!=null&&set.total==null){set.total=Math.round(set.base/0.6*100)/100;delete set.base}
+  if(!set.pct)set.pct=60;
+  if(!set.daymult)set.daymult=2;
+  if(!set.normmult)set.normmult=1.5;
+}
+function effSet(){
+  var e={total:set.total,pct:set.pct||60,ded:set.ded||0,daymult:set.daymult||2,normmult:set.normmult||1.5};
+  var m=set.months&&set.months[cur];
+  if(m){if(m.total!=null)e.total=m.total;if(m.pct!=null)e.pct=m.pct;if(m.ded!=null)e.ded=m.ded;if(m.daymult!=null)e.daymult=m.daymult;if(m.normmult!=null)e.normmult=m.normmult}
+  e.base=e.total>0?e.total*e.pct/100:0;
+  return e;
+}
 function workCalc(){
+  var e=effSet();
   var ds=Object.keys(work).filter(function(d){return mk(d)===cur});
-  var hours=0,leave=0,sick=0,dayuse=0;
+  var hours=0,dwh=0,leave=0,sick=0,dayuse=0;
   ds.forEach(function(d){var w=work[d];
-    if(w.t==="work")hours+=w.h;else if(w.t==="leave")leave++;else if(w.t==="sick")sick++;else dayuse++});
-  var r={hours:hours,leave:leave,sick:sick,dayuse:dayuse,hasBase:!!(set.base>0)};
+    if(w.t==="work")hours+=w.h;else if(w.t==="dayusework")dwh+=w.h;else if(w.t==="leave")leave++;else if(w.t==="sick")sick++;else dayuse++});
+  var r={hours:hours,dwh:dwh,leave:leave,sick:sick,dayuse:dayuse,hasBase:e.base>0,eff:e};
   if(r.hasBase){
-    r.ot=hours*(set.base/240);
-    r.lded=leave*set.base/30;
-    r.sded=sick*set.base/30*0.25;
-    r.net=set.base+r.ot-r.lded-r.sded-(set.ded||0);
+    r.otHours=hours*e.normmult+dwh*e.daymult;
+    r.ot=r.otHours*(e.base/240);
+    r.lded=leave*e.base/30;
+    r.sded=sick*e.base/30*0.25;
+    r.net=e.base+r.ot-r.lded-r.sded-e.ded;
   }
   return r;
 }
@@ -300,7 +323,7 @@ function drender(){
   }else{
     $("hnet").textContent="-";
     $("hleft").textContent=fmt(-ex);
-    $("hleftsub").textContent="اكتب مرتبك الأساسي من تبويب شغلي عشان الحسبة تكمل";
+    $("hleftsub").textContent="اكتب إجمالي مرتبك من تبويب شغلي عشان الحسبة تكمل";
   }
   /* alerts */
   var al=$("halerts");al.innerHTML="";
@@ -416,30 +439,40 @@ $("add").onclick=function(){
 };
 /* ======= WORK ======= */
 var wtype="work";
-var tnames={work:"شغل",leave:"أجازة",sick:"أجازة مرضي",dayuse:"داي يوز"};
+var tnames={work:"شغل",leave:"أجازة",sick:"أجازة مرضي",dayuse:"داي يوز راحة",dayusework:"داي يوز شغل"};
 $("wdate").value=ymd(today);
 [].forEach.call($("wtypeseg").children,function(b){
   b.onclick=function(){
     wtype=b.dataset.t;
     [].forEach.call($("wtypeseg").children,function(x){x.className=x===b?"on":""});
-    $("hourswrap").style.display=wtype==="work"?"block":"none";
+    $("hourswrap").style.display=(wtype==="work"||wtype==="dayusework")?"block":"none";
   };
 });
-if(set.base!=null)$("base").value=set.base;
-if(set.ded!=null)$("ded").value=set.ded;
+function popSet(){$("stotal").value=set.total!=null?set.total:"";$("spct").value=set.pct||60;$("ded").value=set.ded!=null?set.ded:"";$("daymult").value=set.daymult||2;$("normmult").value=set.normmult||1.5}
+migrateSet();ssave();popSet();
 $("saveset").onclick=function(){
-  var b=parseFloat($("base").value);
-  if(!(b>0)){$("wmsg").textContent="اكتب المرتب الأساسي الأول";return}
-  set.base=b;set.ded=parseFloat($("ded").value)||0;
+  var t=parseFloat($("stotal").value);
+  if(!(t>0)){$("wmsg").textContent="اكتب إجمالي المرتب الأول";return}
+  var pct=parseFloat($("spct").value)||60;
+  var dd=parseFloat($("ded").value)||0;
+  var dm=parseFloat($("daymult").value)||2;
+  var nm=parseFloat($("normmult").value)||1.5;
+  if($("monly").checked){
+    if(!set.months)set.months={};
+    set.months[cur]={total:t,pct:pct,ded:dd,daymult:dm,normmult:nm};
+    $("monly").checked=false;
+  }else{
+    set.total=t;set.pct=pct;set.ded=dd;set.daymult=dm;set.normmult=nm;
+  }
   ssave();$("wmsg").textContent="";renderAll();
 };
 $("wadd").onclick=function(){
   var d=$("wdate").value;
   if(!d){$("wmsg").textContent="اختار التاريخ";return}
-  if(wtype==="work"){
+  if(wtype==="work"||wtype==="dayusework"){
     var h=parseFloat($("hours").value);
     if(!(h>0)){$("wmsg").textContent="اكتب عدد الساعات";return}
-    work[d]={t:"work",h:h};
+    work[d]={t:wtype,h:h};
     $("hours").value="";
   }else{
     work[d]={t:wtype};
@@ -452,14 +485,16 @@ function wrender(){
   var wc=workCalc();
   var s=$("wsum");s.innerHTML="";
   if(!wc.hasBase){
-    s.innerHTML='<div class="meta" style="padding:10px 0">اكتب المرتب الأساسي في الإعدادات فوق الأول</div>';
+    s.innerHTML='<div class="meta" style="padding:10px 0">اكتب إجمالي المرتب في الإعدادات فوق الأول</div>';
   }else{
-    s.appendChild(kvv("مجموع الساعات",fmt(wc.hours)));
-    s.appendChild(kvv("أيام الأجازة",wc.leave+(wc.sick?" + "+wc.sick+" مرضي":"")+(wc.dayuse?" + "+wc.dayuse+" داي يوز":"")));
-    s.appendChild(kvv("الإضافي (ساعات × أساسي/240)",fmt(wc.ot)));
+    s.appendChild(kvv("إجمالي المرتب",fmt(wc.eff.total)));
+    s.appendChild(kvv("الأساسي ("+wc.eff.pct+"%)",fmt(wc.eff.base)));
+    s.appendChild(kvv("مجموع الساعات",fmt(wc.hours)+(wc.dwh?" + "+fmt(wc.dwh)+" داي يوز × "+wc.eff.daymult:"")));
+    s.appendChild(kvv("أيام الأجازة",wc.leave+(wc.sick?" + "+wc.sick+" مرضي":"")+(wc.dayuse?" + "+wc.dayuse+" داي يوز راحة":"")));
+    s.appendChild(kvv("الإضافي (ساعات × معامل × أساسي/240)",fmt(wc.ot)));
     if(wc.lded>0)s.appendChild(kvv("خصم الأجازات",fmt(wc.lded)));
     if(wc.sded>0)s.appendChild(kvv("خصم الأجازة المرضي (ربع يوم لكل يوم)",fmt(wc.sded)));
-    if(set.ded>0)s.appendChild(kvv("الخصم الثابت",fmt(set.ded)));
+    if(wc.eff.ded>0)s.appendChild(kvv("الخصم الثابت",fmt(wc.eff.ded)));
     s.appendChild(kvv("صافي المرتب",fmt(wc.net),true));
     s.appendChild(kvv("مصروفات الشهر",fmt(monthExpTotal())));
     s.appendChild(kvv("الباقي ليك",fmt(wc.net-monthExpTotal()),true));
@@ -473,7 +508,7 @@ function wrender(){
     var a=el("div");
     a.appendChild(el("div",null,tnames[w.t]||w.t));
     a.appendChild(el("div","meta",d));
-    var v=el("div","amt",w.t==="work"?w.h+" س":"");
+    var v=el("div","amt",(w.t==="work"||w.t==="dayusework")?w.h+" س":"");
     var del=delbtn(function(){delete work[d];wsave();fill();renderAll()});
     r.appendChild(a);r.appendChild(v);r.appendChild(del);l.appendChild(r);
   });
@@ -582,8 +617,7 @@ $("doimp").onclick=function(){
     else if(x&&typeof x==="object"){data=x.expenses||[];work=x.work||{};set=x.settings||{};obl=x.obligations||[];if(!set.budgets)set.budgets={}}
     else throw 1;
     save();wsave();ssave();osave();
-    if(set.base!=null)$("base").value=set.base;else $("base").value="";
-    if(set.ded!=null)$("ded").value=set.ded;else $("ded").value="";
+    migrateSet();popSet();
     fill();renderAll();
     $("box").style.display="none";$("doimp").style.display="none";
   }catch(e){$("msg").textContent="النسخة مش صحيحة"}
