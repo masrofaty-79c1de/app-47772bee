@@ -61,6 +61,30 @@ button.sec{background:#e8e3d6;color:#222;margin-top:8px}
 .warnbox.red{background:#fbe4e1;color:#8f2d22}
 .warnbox.orange{background:#fdf0d8;color:#8a5a10}
 .warnbox.green{background:#e0f0e8;color:#1f6f5c}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chipx{background:#f4f1ea;border-radius:999px;padding:5px 10px;font-size:11px;color:#444}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.calh{text-align:center;font-size:10px;color:#999;padding:2px 0}
+.day{background:#fafafa;border-radius:10px;min-height:44px;padding:4px 2px;text-align:center;cursor:pointer;border:1px solid #eee}
+.day .dn{font-size:13px;font-weight:700}
+.day .dl{font-size:9px;color:#888;display:block;margin-top:2px}
+.day.we{background:#fbf8f0}
+.day.st-work{background:#e0f0e8;border-color:#1f6f5c}
+.day.st-work .dl{color:#1f6f5c}
+.day.st-leave{background:#e3ecf7;border-color:#7a97c0}
+.day.st-leave .dl{color:#4a6a9c}
+.day.st-sick{background:#f7e8de;border-color:#c07a4a}
+.day.st-sick .dl{color:#a05a2a}
+.day.st-dayusework{background:#f6e9f7;border-color:#9c5fa8}
+.day.st-dayusework .dl{color:#8a4a96}
+.day.st-dayuse{background:#fbf8f0;border-color:#c9b98a}
+.dayov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:16px 16px 22px;width:100%;max-width:480px}
+.sheet h3{margin:0 0 4px;font-size:15px}
+.trow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tbtn{padding:8px 12px;border-radius:999px;border:1px solid #ddd;background:#fff;font-size:13px;font-family:inherit;cursor:pointer}
+.tbtn.on{background:#1f6f5c;color:#fff;border-color:#1f6f5c}
+.preview{font-size:13px;color:#333;margin:8px 0;min-height:18px}
 nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #ddd;display:flex;z-index:9}
 nav button{flex:1;margin:0;border-radius:0;background:#fff;color:#555;font-size:12px;padding:8px 2px 10px}
 nav button .i{display:block;font-size:19px;margin-bottom:2px}
@@ -156,29 +180,12 @@ nav button.on .i{transform:scale(1.1)}
   <label for="daymult">ساعة داي يوز الشغل تحسب كام ساعة إضافي</label>
   <input id="daymult" type="number" inputmode="decimal" min="1" step="any" placeholder="2">
   <label style="display:flex;align-items:center;gap:8px"><input id="monly" type="checkbox" style="width:auto"> للشهر المعروض بس (استثناء شهري)</label>
+  <div class="msg" id="wmsg"></div>
   <button type="button" id="saveset">حفظ الإعدادات</button>
   <div class="hint">الأرقام دي بتتحفظ على موبايلك بس، وبتقدر تغيرها أي وقت.</div>
 </div>
-<div class="card">
-  <h2>تسجيل يوم</h2>
-  <label for="wdate">التاريخ</label>
-  <input id="wdate" type="date">
-  <div class="seg" id="wtypeseg">
-    <button type="button" data-t="work" class="on">شغل</button>
-    <button type="button" data-t="leave">أجازة</button>
-    <button type="button" data-t="sick">أجازة مرضي</button>
-    <button type="button" data-t="dayuse">داي يوز راحة</button>
-    <button type="button" data-t="dayusework">داي يوز شغل</button>
-  </div>
-  <div id="hourswrap">
-    <label for="hours">عدد الساعات</label>
-    <input id="hours" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 6 أو 24">
-  </div>
-  <div class="msg" id="wmsg"></div>
-  <button type="button" id="wadd">حفظ اليوم</button>
-</div>
 <div class="card" id="wsummary"><h2>ملخص الشهر</h2><div id="wsum"></div></div>
-<div class="card"><h2>أيام الشهر</h2><div id="wlist"></div></div>
+<div class="card"><h2>مدونة الشهر</h2><div class="hint">يوم بيوم: دوس على أي يوم وسجّل شغلك أو أجازتك، وكل الحسابات بتتم لوحدها.</div><div id="wtable"></div></div>
 </div>
 
 <!-- ======= OBLIGATIONS ======= -->
@@ -438,16 +445,6 @@ $("add").onclick=function(){
   fill();renderAll();
 };
 /* ======= WORK ======= */
-var wtype="work";
-var tnames={work:"شغل",leave:"أجازة",sick:"أجازة مرضي",dayuse:"داي يوز راحة",dayusework:"داي يوز شغل"};
-$("wdate").value=ymd(today);
-[].forEach.call($("wtypeseg").children,function(b){
-  b.onclick=function(){
-    wtype=b.dataset.t;
-    [].forEach.call($("wtypeseg").children,function(x){x.className=x===b?"on":""});
-    $("hourswrap").style.display=(wtype==="work"||wtype==="dayusework")?"block":"none";
-  };
-});
 function popSet(){$("stotal").value=set.total!=null?set.total:"";$("spct").value=set.pct||60;$("ded").value=set.ded!=null?set.ded:"";$("daymult").value=set.daymult||2;$("normmult").value=set.normmult||1.5}
 migrateSet();ssave();popSet();
 $("saveset").onclick=function(){
@@ -465,21 +462,6 @@ $("saveset").onclick=function(){
     set.total=t;set.pct=pct;set.ded=dd;set.daymult=dm;set.normmult=nm;
   }
   ssave();$("wmsg").textContent="";renderAll();
-};
-$("wadd").onclick=function(){
-  var d=$("wdate").value;
-  if(!d){$("wmsg").textContent="اختار التاريخ";return}
-  if(wtype==="work"||wtype==="dayusework"){
-    var h=parseFloat($("hours").value);
-    if(!(h>0)){$("wmsg").textContent="اكتب عدد الساعات";return}
-    work[d]={t:wtype,h:h};
-    $("hours").value="";
-  }else{
-    work[d]={t:wtype};
-  }
-  $("wmsg").textContent="";
-  if(!wsave())return;
-  cur=mk(d);fill();renderAll();
 };
 function wrender(){
   var wc=workCalc();
@@ -499,51 +481,126 @@ function wrender(){
     s.appendChild(kvv("مصروفات الشهر",fmt(monthExpTotal())));
     s.appendChild(kvv("الباقي ليك",fmt(wc.net-monthExpTotal()),true));
   }
-  var ds=Object.keys(work).filter(function(d){return mk(d)===cur}).sort().reverse();
-  var l=$("wlist");l.innerHTML="";
-  if(!ds.length){l.innerHTML='<div class="meta" style="padding:10px 0">لسه مفيش أيام مسجلة الشهر ده</div>'}
-  ds.forEach(function(d){
-    var w=work[d];
-    var r=el("div","row");
-    var a=el("div");
-    a.appendChild(el("div",null,tnames[w.t]||w.t));
-    a.appendChild(el("div","meta",d));
-    var v=el("div","amt",(w.t==="work"||w.t==="dayusework")?w.h+" س":"");
-    var del=delbtn(function(){delete work[d];wsave();fill();renderAll()});
-    r.appendChild(a);r.appendChild(v);r.appendChild(del);l.appendChild(r);
-  });
+  trender();
 }
-/* ======= OBLIGATIONS ======= */
-var okind="قسط";
-[].forEach.call($("okindseg").children,function(b){
-  b.onclick=function(){
-    okind=b.dataset.k;
-    [].forEach.call($("okindseg").children,function(x){x.className=x===b?"on":""});
-    $("omonthly").style.display=okind==="دين"?"none":"block";
-    $("odebt").style.display=okind==="دين"?"block":"none";
-  };
-});
-$("oadd").onclick=function(){
-  var name=$("oname").value.trim();
-  if(!name){$("omsg").textContent="اكتب الاسم";return}
-  var o;
-  if(okind==="دين"){
-    var t=parseFloat($("ototal").value);
-    if(!(t>0)){$("omsg").textContent="اكتب إجمالي الدين";return}
-    o={id:Date.now(),kind:"دين",name:name,total:t,paid:0};
-  }else{
-    var a=parseFloat($("oamount").value),c=parseInt($("ocount").value),dy=parseInt($("oday").value);
-    if(!(a>0)){$("omsg").textContent="اكتب مبلغ القسط";return}
-    if(!(c>0)){$("omsg").textContent="اكتب عدد الأقساط";return}
-    if(!(dy>=1&&dy<=31)){$("omsg").textContent="اكتب يوم الاستحقاق (1 لحد 31)";return}
-    o={id:Date.now(),kind:okind,name:name,amount:a,count:c,paid:0,day:dy,months:{}};
+var wdays=["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"];
+function daysInMonth(k){var y=Math.floor(k/12),m=k%12;return new Date(y,m+1,0).getDate()}
+function chip(k,label,val){var s=el("span","chipx",label+" "+val);s.dataset.k=k;return s}
+function trender(){
+  var e=effSet();
+  var y=Math.floor(cur/12),mo=cur%12;
+  var n=daysInMonth(cur);
+  var t=$("wtable");t.innerHTML="";
+  var TH=0,TO=0,TOV=0,TD=0,logged=0;
+  for(var i=1;i<=n;i++){
+    var k0=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(i).padStart(2,"0");
+    var w0=work[k0];if(!w0)continue;
+    logged++;
+    var hh0=(w0.t==="work"||w0.t==="dayusework")?(w0.h||0):0;
+    var m0=w0.t==="dayusework"?e.daymult:e.normmult;
+    TH+=hh0;TO+=hh0*m0;
+    if(e.base>0){TOV+=hh0*m0*e.base/240;if(w0.t==="leave")TD+=e.base/30;if(w0.t==="sick")TD+=e.base/30*0.25}
   }
-  $("omsg").textContent="";
-  obl.push(o);
-  if(!osave())return;
-  $("oname").value="";$("oamount").value="";$("ocount").value="";$("oday").value="";$("ototal").value="";
-  renderAll();
-};
+  var ch=el("div","chips");
+  ch.appendChild(chip("th","الساعات",fmt(TH)));
+  ch.appendChild(chip("to","الإضافي",fmt(TO)+" س"));
+  ch.appendChild(chip("tov","قيمة الإضافي",fmt(TOV)));
+  ch.appendChild(chip("td","الخصومات",fmt(TD)));
+  t.appendChild(ch);
+  t.appendChild(el("div","hint","سجلت "+logged+" يوم الشهر ده — دوس على أي يوم عشان تسجل فيه"));
+  var grid=el("div","cal");
+  ["أحد","اتنين","تلات","أربع","خميس","جمعة","سبت"].forEach(function(x){grid.appendChild(el("div","calh",x))});
+  var first=new Date(y,mo,1).getDay();
+  for(var b=0;b<first;b++)grid.appendChild(el("div","calh",""));
+  for(var d=1;d<=n;d++){
+    var dt=new Date(y,mo,d);
+    var ds=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    var w=work[ds];
+    var c="day";
+    if(dt.getDay()===5||dt.getDay()===6)c+=" we";
+    var cell=el("div",c);
+    cell.dataset.d=ds;
+    cell.appendChild(el("span","dn",String(d)));
+    var dl=el("span","dl","");
+    if(w){
+      cell.className+=" st-"+w.t;
+      if(w.t==="work"||w.t==="dayusework"){dl.textContent=w.h>0?fmt(w.h)+" س":"؟"}
+      else if(w.t==="leave"){dl.textContent="أجازة"}
+      else if(w.t==="sick"){dl.textContent="مرضي"}
+      else if(w.t==="dayuse"){dl.textContent="راحة"}
+    }
+    cell.appendChild(dl);
+    cell.onclick=function(){openDay(this.dataset.d)};
+    grid.appendChild(cell);
+  }
+  t.appendChild(grid);
+}
+function closeDay(){var o=document.getElementById("dayov");if(o)o.parentNode.removeChild(o)}
+function openDay(ds){
+  closeDay();
+  var w=work[ds];
+  var parts=ds.split("-");
+  var dt=new Date(+parts[0],+parts[1]-1,+parts[2]);
+  var e=effSet();
+  var ov=el("div","dayov");ov.id="dayov";
+  var sh=el("div","sheet");
+  sh.appendChild(el("h3",null,wdays[dt.getDay()]+" "+(+parts[2])+"/"+(+parts[1])));
+  sh.appendChild(el("div","hint",(dt.getDay()===5||dt.getDay()===6)?"ده يوم داي يوز (راحتك الأسبوعية)":"يوم شغل عادي"));
+  var trow=el("div","trow");
+  var hoursWrap=el("div");
+  var prev=el("div","preview");
+  var selType=w?w.t:"";
+  var hh=w&&w.h>0?w.h:"";
+  function showPrev(){
+    prev.textContent="";
+    var v=parseFloat(hh)||0;
+    if((selType==="work"||selType==="dayusework")&&v>0){
+      var m=selType==="dayusework"?e.daymult:e.normmult;
+      prev.textContent="إضافي "+fmt(v*m)+" س"+(e.base>0?" ≈ "+fmt(v*m*e.base/240)+" ج":"");
+    }else if(selType==="leave"&&e.base>0){prev.textContent="خصم "+fmt(e.base/30)+" ج من المرتب"}
+    else if(selType==="sick"&&e.base>0){prev.textContent="خصم "+fmt(e.base/30*0.25)+" ج (ربع يوم)"}
+    else if(selType==="dayuse"){prev.textContent="راحة، مفيش خصم"}
+  }
+  function refresh(){
+    hoursWrap.innerHTML="";
+    if(selType==="work"||selType==="dayusework"){
+      var inp=el("input");inp.type="number";inp.inputMode="decimal";inp.min="0";inp.step="any";inp.id="dayhours";inp.placeholder="عدد الساعات";inp.value=hh;
+      inp.oninput=function(){hh=this.value;showPrev()};
+      hoursWrap.appendChild(inp);
+      var save=el("button","btn","حفظ");save.id="daysave";save.style.marginTop="8px";
+      save.onclick=function(){
+        var v=parseFloat(hh);
+        if(!(v>0)){delete work[ds]}else{work[ds]={t:selType,h:v}}
+        wsave();fill();closeDay();renderAll();
+      };
+      hoursWrap.appendChild(save);
+    }
+    showPrev();
+  }
+  [["work","شغل"],["leave","أجازة"],["sick","مرضي"],["dayuse","داي يوز راحة"],["dayusework","داي يوز شغل"],["","مسح"]].forEach(function(p){
+    var btn=el("button","tbtn"+(selType===p[0]?" on":""),p[1]);
+    btn.dataset.t=p[0];
+    btn.onclick=function(){
+      if(p[0]===""){delete work[ds];wsave();fill();closeDay();renderAll();return}
+      selType=p[0];
+      if(p[0]==="leave"||p[0]==="sick"||p[0]==="dayuse"){
+        work[ds]={t:selType};wsave();fill();closeDay();renderAll();return
+      }
+      var kids=trow.children;
+      for(var i=0;i<kids.length;i++){kids[i].className="tbtn"+(kids[i].dataset.t===selType?" on":"")}
+      refresh();
+    };
+    trow.appendChild(btn);
+  });
+  sh.appendChild(trow);
+  sh.appendChild(hoursWrap);
+  sh.appendChild(prev);
+  ov.appendChild(sh);
+  ov.onclick=function(ev){if(ev.target===ov)closeDay()};
+  document.body.appendChild(ov);
+  if(selType==="work"||selType==="dayusework")refresh();
+}
+
 function orender(){
   var l=$("olist");l.innerHTML="";
   if(!obl.length){l.innerHTML='<div class="meta" style="padding:10px 0">لسه مفيش التزامات مسجلة</div>'}
