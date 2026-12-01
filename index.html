@@ -149,6 +149,14 @@ nav button{font-size:10px}
 </div>
 
 <div id="pgchoose">
+<div class="card" id="salcard" style="border-color:var(--accent,#7c5cff)">
+  <h2>💰 إجمالي المرتب المسجّل</h2>
+  <div id="salbig" style="font-size:34px;font-weight:800;margin:6px 0"></div>
+  <div class="hint" id="salbase"></div>
+  <div class="hint" style="margin-top:6px">لازم يبقى <b>إجمالي المرتب الثابت قبل الخصومات</b> (الـ gross)، مش الصافي اللي بينزل في إيدك. لو الرقم غلط، اكتب الصح واحفظ.</div>
+  <div style="display:flex;gap:8px;margin-top:8px"><input id="salfix" type="number" inputmode="decimal" min="0" step="any" placeholder="الإجمالي الثابت" style="flex:1;width:auto;min-width:0"><button type="button" id="salfixbtn" style="width:auto;flex:none;padding:0 22px">احفظ</button></div>
+  <div class="hint" id="salfixmsg"></div>
+</div>
 <div class="card">
   <h2>اختار الشهر</h2>
   <div class="hint">كل شهر ليه مدونة لوحده: المرتب والإضافي والمصروفات والأقساط والجمعيات والديون في مكان واحد.</div>
@@ -1165,7 +1173,23 @@ $("carrychk").onchange=function(){CARRY={on:this.checked};put("sets",{k:"carry",
 /* ======= PHASE 4: chooser landing + merged month notebook ======= */
 var CHY=today.getFullYear();
 function payMonth(o){if(o.kind==="دين"||o.paid>=o.count||o.months[cur])return;o.months[cur]=1;o.paid++;o.up=now();put("obl",o);audit("obl","pay-month",o.id,{m:cur});renderAll()}
+function salcard(){
+  var e=effSal(),t=(getSal().total)||0;
+  $("salbig").textContent=t?fmt(t)+" جنيه":"لسه مش مسجّل";
+  $("salbase").textContent=t?"الأساسي ("+(getSal().pct||60)+"%) = "+fmt(Math.round(t*(getSal().pct||60)/100))+" جنيه":"اكتب إجمالي مرتبك الثابت عشان الإضافي يتحسب صح";
+  var ov=getSal().months||{},ks=Object.keys(ov).filter(function(k){return ov[k]&&ov[k].total});
+  if(ks.length)$("salbase").textContent+=" ⚠️ فيه "+ks.length+" شهر ليه مرتب مختلف متسجّل لوحده: "+ks.map(function(k){return (+k%12+1)+"/"+Math.floor(k/12)+"="+fmt(ov[k].total)}).join("، ");
+  $("salcard").style.borderWidth=t?"1px":"2px";
+}
+$("salfixbtn").onclick=function(){
+  var v=parseFloat($("salfix").value);
+  if(!(v>0)){$("salfixmsg").textContent="اكتب رقم صح";return}
+  var s=getSal();s.total=toP(v);
+  put("sets",{k:"salary",v:s});audit("sets","salary","salary",s);
+  $("salfix").value="";$("salfixmsg").textContent="تم الحفظ";renderAll();
+};
 function crender(){
+  salcard();
   $("carrychk").checked=!!CARRY.on;
   $("chyear").textContent=String(CHY);
   var g=$("cgrid");g.innerHTML="";
