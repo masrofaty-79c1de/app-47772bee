@@ -268,7 +268,8 @@ function workCalc(){
   if(r.hasBase){
     r.ot=hours*(set.base/240);
     r.lded=leave*set.base/30;
-    r.net=set.base+r.ot-r.lded-(set.ded||0);
+    r.sded=sick*set.base/30*0.25;
+    r.net=set.base+r.ot-r.lded-r.sded-(set.ded||0);
   }
   return r;
 }
@@ -457,6 +458,7 @@ function wrender(){
     s.appendChild(kvv("أيام الأجازة",wc.leave+(wc.sick?" + "+wc.sick+" مرضي":"")+(wc.dayuse?" + "+wc.dayuse+" داي يوز":"")));
     s.appendChild(kvv("الإضافي (ساعات × أساسي/240)",fmt(wc.ot)));
     if(wc.lded>0)s.appendChild(kvv("خصم الأجازات",fmt(wc.lded)));
+    if(wc.sded>0)s.appendChild(kvv("خصم الأجازة المرضي (ربع يوم لكل يوم)",fmt(wc.sded)));
     if(set.ded>0)s.appendChild(kvv("الخصم الثابت",fmt(set.ded)));
     s.appendChild(kvv("صافي المرتب",fmt(wc.net),true));
     s.appendChild(kvv("مصروفات الشهر",fmt(monthExpTotal())));
